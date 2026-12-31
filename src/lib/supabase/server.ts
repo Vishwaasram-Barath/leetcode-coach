@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import { checkSession } from "../session-state";
 import { getSupabaseSettings } from "./settings";
 
 // Connects to Supabase as whoever is signed in. Make a new one per request,
@@ -30,9 +31,9 @@ export async function createSupabaseClient() {
   });
 }
 
-// The connection plus the signed-in user, or null when nobody is signed in.
-export async function getSignedIn() {
+// Signed in, signed out, or couldn't check. See session-state.ts.
+export async function getSession() {
   const supabase = await createSupabaseClient();
-  const user = (await supabase?.auth.getClaims())?.data?.claims;
-  return supabase && user ? { supabase, user } : null;
+  if (!supabase) return { status: "signed-out" as const };
+  return checkSession(supabase);
 }

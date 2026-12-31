@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { ProblemPicker } from "@/components/problem-picker";
 import { errorStyle, mutedStyle } from "@/components/styles";
-import { getSignedIn } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/server";
 import { RedoPanel } from "./redo-panel";
 
 export const metadata: Metadata = { title: "Blind redo | LeetCode Coach" };
@@ -18,8 +19,8 @@ export default function RedoPage({ searchParams }: PageProps<"/redo">) {
 
 async function RedoSection({ searchParams }: Pick<PageProps<"/redo">, "searchParams">) {
   const { problem } = await searchParams;
-  const session = await getSignedIn();
-  if (!session) return <p>Please sign in on the home page first.</p>;
+  const session = await getSession();
+  if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
 
   // Only facts about the problem are loaded. Old attempts, the topic and the
   // expected pattern never reach this page, so nothing can give the answer away.

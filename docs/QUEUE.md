@@ -78,6 +78,37 @@ Add a GitHub Actions file that runs lint, tests and build on every push.
 Review the whole app for bugs, keyboard and screen reader use, empty states, slow connections and error messages. Fix real problems only. Update the README, including the limits of "Proven".
 **Done when:** each problem found is fixed or listed in `docs/DECISIONS.md`.
 
+## Round 2
+
+Found by a second check of round 1. The same rules apply. `0003` and `0004` may have been run by now, so don't edit them: use `0005` onwards.
+
+### [x] 10. Say when the database can't be reached
+With Supabase down, signed-in users are told "Please sign in on the home page first". Tell "not signed in" apart from "couldn't check", on every page and in every server action.
+**Done when:** with a valid session and the stand-in database stopped, every page says it can't connect and to try again. Signed-out visitors still see the sign-in message. Tests cover both.
+
+### [ ] 11. Keep unsaved text after a refresh
+On `/log` and `/redo`, pasted code and other answers vanish on refresh, while the timer survives.
+**Done when:** a refresh keeps the draft, a successful save clears it, each problem has its own draft, and signing out clears every draft and timer in that browser. The sign-out part also fixes two accounts sharing timers.
+
+### [ ] 12. Better choices in Today's plan
+- The new problem should come from a topic already started but not finished, before opening a new topic. Someone halfway through Stack is now sent to Sliding Window. If several topics are started, use the one with the latest attempt.
+- A problem never solved in any attempt should link to `/log` and say "Finish this one". A blind redo makes no sense before the first solve.
+
+**Done when:** tests cover both rules, several started topics, and nothing started.
+
+### [ ] 13. Pattern check
+When a solved attempt used a different pattern from the expected one, say so kindly on `/attempts`, for example "This works. It used Sorting; this problem is meant to teach Hash map." Add a short list of these problems on the home page.
+**Done when:** a blank pattern is never flagged, a later solve with the expected pattern removes the problem from the home list, and nothing about patterns appears on `/redo` or for untried problems.
+
+### [ ] 14. Repeated mistakes
+A fixed list of mistake tags, chosen by hand when logging or editing, and after a blind redo has ended. No AI. Start with about 12 common Python and logic mistakes, such as "Used the result of an in-place method" and "Return inside the loop". Show the ones made two or more times, most frequent first, with the problems they happened in.
+New tables `mistake_tags` (shared, read-only) and `attempt_mistakes` (links tags to attempts), in `0005_mistakes.sql`.
+**Done when:** database tests prove you can't read, add or remove tags on another user's attempt, deleting an attempt removes its links, and the app shows a clear message, not a crash, if `0005` hasn't been run yet.
+
+### [ ] 15. Trigger the error page, then recheck everything
+Make a page fail on purpose in a temporary change, confirm `error.tsx` appears and its button works, then remove the change. Recheck every page at desktop and phone width, signed in and signed out.
+**Done when:** each result is shown in the chat, and `docs/STUDY.md`, `README.md` and `docs/MORNING.md` match the final app.
+
 ## Stop here
 
 Don't invent more features when the queue is finished. Write `docs/MORNING.md`, then stop.

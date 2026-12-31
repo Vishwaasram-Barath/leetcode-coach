@@ -132,3 +132,14 @@ A: Until the JavaScript is running, pressing Save would make the browser send th
 
 **Q: Why move focus after "Start blind redo"?**
 A: The pressed button disappears. Without moving focus, keyboard users are sent back to the top of the page.
+
+## Task 10: say when the database can't be reached
+
+- `src/lib/session-state.ts`: decides between signed in, signed out, and couldn't check. `session-state.test.ts` tests it against an address where nothing is listening.
+- `src/components/not-signed-in.tsx`: the message a page shows for the last two.
+
+**Q: Why isn't a failed check the same as signed out?**
+A: The user's session may be fine. Telling them to sign in again is wrong and doesn't help.
+
+**Q: Which errors count as "couldn't check"?**
+A: No network and server errors (500 and above). A rejected session means signed out.

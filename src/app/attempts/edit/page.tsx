@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { errorStyle } from "@/components/styles";
 import { canEdit } from "@/lib/attempt-rules";
-import { getSignedIn } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/server";
 import { EditForm } from "./edit-form";
 
 export const metadata: Metadata = { title: "Edit attempt | LeetCode Coach" };
@@ -18,8 +19,8 @@ export default function EditAttemptPage({ searchParams }: PageProps<"/attempts/e
 
 async function EditSection({ searchParams }: Pick<PageProps<"/attempts/edit">, "searchParams">) {
   const { id } = await searchParams;
-  const session = await getSignedIn();
-  if (!session) return <p>Please sign in on the home page first.</p>;
+  const session = await getSession();
+  if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
 
   const notFound = (
     <p>

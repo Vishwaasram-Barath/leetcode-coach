@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { isFutureDate } from "@/lib/dates";
 import { importSchema, type ImportRow } from "@/lib/import-row";
 import { loadAttempts } from "@/lib/load-attempts";
-import { createSupabaseClient } from "@/lib/supabase/server";
+import { sessionProblem } from "@/lib/session-state";
+import { getSession } from "@/lib/supabase/server";
 
 export type ImportResult = { ok: boolean; message: string };
 
@@ -13,9 +14,9 @@ const fail = (message: string): ImportResult => ({ ok: false, message });
 // Saves the reviewed rows. Anyone could call this directly, so it checks
 // everything again and never trusts what the page sent.
 export async function saveImport(rows: ImportRow[]): Promise<ImportResult> {
-  const supabase = await createSupabaseClient();
-  const user = (await supabase?.auth.getClaims())?.data?.claims;
-  if (!supabase || !user) return fail("Please sign in again.");
+  const session = await getSession();
+  if (session.status !== "signed-in") return fail(sessionProblem(session.status));
+  const { supabase } = session;
 
   const checked = importSchema.safeParse(rows);
   if (!checked.success) return fail(checked.error.issues[0].message);

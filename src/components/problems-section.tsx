@@ -6,12 +6,14 @@ import { buildMap, describeHistory, type MapEntry } from "@/lib/independence-map
 import { loadAttempts } from "@/lib/load-attempts";
 import { redoStatusLabels } from "@/lib/proven-history";
 import { sampleProblems } from "@/lib/sample-problems";
-import { getSignedIn } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/server";
 
 // Signed in: your own independence map. Signed out: made-up samples.
 export async function ProblemsSection() {
-  const session = await getSignedIn();
-  if (!session) return <SampleProblems />;
+  const session = await getSession();
+  if (session.status === "signed-out") return <SampleProblems />;
+  // The box above already says it can't connect.
+  if (session.status === "unreachable") return <p>Your map can&apos;t be loaded right now.</p>;
 
   const [problems, attempts] = await Promise.all([
     session.supabase.from("problems").select("number, title, topic").order("number"),

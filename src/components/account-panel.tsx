@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { signInWithGitHub, signOut } from "@/app/auth/actions";
-import { createSupabaseClient } from "@/lib/supabase/server";
+import { NotSignedIn } from "@/components/not-signed-in";
+import { getSession } from "@/lib/supabase/server";
+import { getSupabaseSettings } from "@/lib/supabase/settings";
 
 const buttonStyle =
   "cursor-pointer rounded-lg bg-foreground px-4 py-2 font-medium text-background";
@@ -11,13 +13,13 @@ export async function AccountPanel({
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
   const { error: signInError } = await searchParams;
-  const supabase = await createSupabaseClient();
-  if (!supabase) {
+  if (!getSupabaseSettings()) {
     return <p>Supabase isn&apos;t connected yet. Fill in .env.local, then restart the app.</p>;
   }
 
-  const { data } = await supabase.auth.getClaims();
-  if (!data) {
+  const session = await getSession();
+  if (session.status === "unreachable") return <NotSignedIn status="unreachable" />;
+  if (session.status === "signed-out") {
     return (
       <form action={signInWithGitHub}>
         {signInError && (
@@ -31,6 +33,7 @@ export async function AccountPanel({
   }
 
   // Row Level Security means this only counts the signed-in user's attempts.
+  const { supabase, user } = session;
   const { count, error } = await supabase
     .from("attempts")
     .select("id", { count: "exact", head: true });
@@ -38,7 +41,7 @@ export async function AccountPanel({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <p className="font-medium">Signed in as {data.claims.email ?? "a GitHub user"}</p>
+        <p className="font-medium">Signed in as {user.email ?? "a GitHub user"}</p>
         <p className="text-zinc-600 dark:text-zinc-400">
           {error ? "Couldn't load your attempts." : `Attempts saved: ${count ?? 0}`}
         </p>

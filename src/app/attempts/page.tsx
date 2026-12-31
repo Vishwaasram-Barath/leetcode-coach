@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EvidenceBadge } from "@/components/evidence-badge";
+import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { ProblemPicker } from "@/components/problem-picker";
 import { errorStyle, mutedStyle } from "@/components/styles";
 import { canEdit } from "@/lib/attempt-rules";
 import { helpLevels } from "@/lib/help-level";
-import { getSignedIn } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/server";
 import { DeleteButton } from "./delete-button";
 
 export const metadata: Metadata = { title: "My attempts | LeetCode Coach" };
@@ -21,8 +22,8 @@ export default function AttemptsPage({ searchParams }: PageProps<"/attempts">) {
 
 async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searchParams">) {
   const { problem } = await searchParams;
-  const session = await getSignedIn();
-  if (!session) return <p>Please sign in on the home page first.</p>;
+  const session = await getSession();
+  if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
   const loadError = <p role="alert" className={errorStyle}>Couldn&apos;t load your attempts. Please refresh.</p>;
 
   const problems = await session.supabase.from("problems").select("number, title").order("number");

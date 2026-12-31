@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { attemptFormSchema } from "@/lib/attempt-form";
-import { getSignedIn } from "@/lib/supabase/server";
+import { sessionProblem } from "@/lib/session-state";
+import { getSession } from "@/lib/supabase/server";
 
 export type ChangeResult = { ok: boolean; message: string };
 
@@ -11,8 +12,8 @@ const idSchema = z.number().int().positive();
 const fail = (message: string): ChangeResult => ({ ok: false, message });
 
 export async function updateAttempt(id: unknown, form: unknown): Promise<ChangeResult> {
-  const session = await getSignedIn();
-  if (!session) return fail("Please sign in again.");
+  const session = await getSession();
+  if (session.status !== "signed-in") return fail(sessionProblem(session.status));
   const attemptId = idSchema.safeParse(id);
   if (!attemptId.success) return fail("Unknown attempt.");
   const checked = attemptFormSchema.safeParse(form);
@@ -39,8 +40,8 @@ export async function updateAttempt(id: unknown, form: unknown): Promise<ChangeR
 }
 
 export async function deleteAttempt(id: unknown): Promise<ChangeResult> {
-  const session = await getSignedIn();
-  if (!session) return fail("Please sign in again.");
+  const session = await getSession();
+  if (session.status !== "signed-in") return fail(sessionProblem(session.status));
   const attemptId = idSchema.safeParse(id);
   if (!attemptId.success) return fail("Unknown attempt.");
 

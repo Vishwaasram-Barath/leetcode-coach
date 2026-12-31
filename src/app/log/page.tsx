@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { errorStyle } from "@/components/styles";
-import { getSignedIn } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/server";
 import { LogForm } from "./log-form";
 
 export const metadata: Metadata = { title: "Log an attempt | LeetCode Coach" };
@@ -16,8 +17,8 @@ export default function LogPage({ searchParams }: PageProps<"/log">) {
 
 async function LogSection({ searchParams }: Pick<PageProps<"/log">, "searchParams">) {
   const { problem } = await searchParams; // from links such as /log?problem=1
-  const session = await getSignedIn();
-  if (!session) return <p>Please sign in on the home page first.</p>;
+  const session = await getSession();
+  if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
 
   const [problems, patterns] = await Promise.all([
     session.supabase.from("problems").select("number, title").order("number"),

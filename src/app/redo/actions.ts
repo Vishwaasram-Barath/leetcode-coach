@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getRedoStatus } from "@/lib/proven-history";
 import { redoFormSchema, toRedoRow } from "@/lib/redo-form";
-import { getSignedIn } from "@/lib/supabase/server";
+import { sessionProblem } from "@/lib/session-state";
+import { getSession } from "@/lib/supabase/server";
 
 export type RedoResult = { ok: boolean; message: string };
 
@@ -14,8 +15,10 @@ const statusMessages = {
 };
 
 export async function finishRedo(form: unknown): Promise<RedoResult> {
-  const session = await getSignedIn();
-  if (!session) return { ok: false, message: "Please sign in again." };
+  const session = await getSession();
+  if (session.status !== "signed-in") {
+    return { ok: false, message: sessionProblem(session.status) };
+  }
 
   const checked = redoFormSchema.safeParse(form);
   if (!checked.success) return { ok: false, message: checked.error.issues[0].message };

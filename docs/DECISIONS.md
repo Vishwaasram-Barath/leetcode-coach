@@ -57,3 +57,7 @@
 - Import treats a logged attempt with the same problem and date as already saved.
 - Tracked and Proven can be faked by calling Supabase directly (your own records only). Fixing it needs a secret server key.
 - Not tested: a real screen reader, a real phone, and a real slow network.
+
+## Task 10
+- A visitor with no session cookie counts as signed out even when Supabase is down, so they still see the sample.
+- The "can't say it is offline" limit listed under Task 9 is now fixed.

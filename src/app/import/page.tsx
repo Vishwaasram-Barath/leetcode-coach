@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NotSignedIn } from "@/components/not-signed-in";
 import { Suspense } from "react";
-import { createSupabaseClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/server";
 import { ImportForm } from "./import-form";
 
 export const metadata: Metadata = { title: "Import attempts | LeetCode Coach" };
@@ -24,9 +25,9 @@ export default function ImportPage() {
 }
 
 async function ImportSection() {
-  const supabase = await createSupabaseClient();
-  const user = (await supabase?.auth.getClaims())?.data?.claims;
-  if (!supabase || !user) return <p>Please sign in on the home page first.</p>;
+  const session = await getSession();
+  if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
+  const { supabase } = session;
 
   const { data, error } = await supabase.from("problems").select("number, title");
   if (error) return <p role="alert">Couldn&apos;t load the problems. Please refresh.</p>;
