@@ -28,7 +28,7 @@ export function Tile({
     return <span role="img" aria-label={name} title={name} className={className}>{number}</span>;
   }
   return (
-    <Link href={href} aria-label={name} title={name} className={`${className} hover:ring-2 hover:ring-action`}>
+    <Link href={href} aria-label={name} title={name} className={`${className} transition-transform hover:scale-110 motion-reduce:transition-none`}>
       {number}
     </Link>
   );
