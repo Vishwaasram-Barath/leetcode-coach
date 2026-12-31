@@ -15,6 +15,7 @@ export type AttemptSummary = {
   is_blind_redo: boolean;
   source: string;
   help_level: number | null;
+  pattern_used_id?: number | null;
 };
 
 export type MapEntry = {

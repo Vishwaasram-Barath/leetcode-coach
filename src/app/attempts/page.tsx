@@ -7,6 +7,7 @@ import { ProblemPicker } from "@/components/problem-picker";
 import { errorStyle, mutedStyle } from "@/components/styles";
 import { canEdit } from "@/lib/attempt-rules";
 import { helpLevels } from "@/lib/help-level";
+import { patternNote, usedOtherPattern } from "@/lib/pattern-check";
 import { getSession } from "@/lib/supabase/server";
 import { DeleteButton } from "./delete-button";
 
@@ -26,7 +27,10 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
   if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
   const loadError = <p role="alert" className={errorStyle}>Couldn&apos;t load your attempts. Please refresh.</p>;
 
-  const problems = await session.supabase.from("problems").select("number, title").order("number");
+  const problems = await session.supabase
+    .from("problems")
+    .select("number, title, expected_pattern_id")
+    .order("number");
   if (problems.error) return loadError;
   const chosen = problems.data.find((p) => String(p.number) === problem);
   if (!chosen) return <ProblemPicker action="/attempts" problems={problems.data} />;
@@ -77,6 +81,14 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
                 {attempt.minutes !== null && ` · ${attempt.minutes} min`}
                 {attempt.pattern_used_id !== null && ` · ${patternNames.get(attempt.pattern_used_id)}`}
               </p>
+              {usedOtherPattern(attempt, chosen.expected_pattern_id) && (
+                <p className="text-sm font-medium">
+                  {patternNote(
+                    patternNames.get(attempt.pattern_used_id)!,
+                    patternNames.get(chosen.expected_pattern_id)!,
+                  )}
+                </p>
+              )}
               {attempt.notes && <p className="text-sm break-words whitespace-pre-wrap">{attempt.notes}</p>}
               {attempt.code && (
                 <details>

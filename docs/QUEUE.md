@@ -96,7 +96,7 @@ On `/log` and `/redo`, pasted code and other answers vanish on refresh, while th
 
 **Done when:** tests cover both rules, several started topics, and nothing started.
 
-### [ ] 13. Pattern check
+### [x] 13. Pattern check
 When a solved attempt used a different pattern from the expected one, say so kindly on `/attempts`, for example "This works. It used Sorting; this problem is meant to teach Hash map." Add a short list of these problems on the home page.
 **Done when:** a blank pattern is never flagged, a later solve with the expected pattern removes the problem from the home list, and nothing about patterns appears on `/redo` or for untried problems.
 

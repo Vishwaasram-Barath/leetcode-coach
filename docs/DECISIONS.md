@@ -71,3 +71,8 @@
 - "Never solved" means no attempt of any kind is marked solved.
 - It keeps the same due dates as other problems, so it appears after 2 days.
 - The plan's "Redo" heading is now "Go back to", because it also holds problems to finish.
+
+## Task 13
+- A problem is on the home list if its latest solve with a pattern filled in used a different one. A later solve with no pattern changes nothing.
+- A blind redo records no pattern, so it takes a logged (or edited) attempt to clear a problem from the list.
+- The home list names the expected pattern. That is a hint if you redo the problem later.

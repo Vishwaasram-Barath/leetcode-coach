@@ -4,6 +4,7 @@ import { errorStyle, mutedStyle } from "@/components/styles";
 import type { Evidence } from "@/lib/evidence";
 import { buildMap, describeHistory, type MapEntry } from "@/lib/independence-map";
 import { loadAttempts } from "@/lib/load-attempts";
+import { patternNote, problemsToRevisit } from "@/lib/pattern-check";
 import { redoStatusLabels } from "@/lib/proven-history";
 import { sampleProblems } from "@/lib/sample-problems";
 import { getSession } from "@/lib/supabase/server";
@@ -15,13 +16,14 @@ export async function ProblemsSection() {
   // The box above already says it can't connect.
   if (session.status === "unreachable") return <p>Your map can&apos;t be loaded right now.</p>;
 
-  const [problems, attempts] = await Promise.all([
-    session.supabase.from("problems").select("number, title, topic").order("number"),
+  const [problems, patterns, attempts] = await Promise.all([
+    session.supabase.from("problems").select("number, title, topic, expected_pattern_id").order("number"),
+    session.supabase.from("patterns").select("id, name"),
     loadAttempts(session.supabase),
   ]);
 
   const heading = <h2 className="text-xl font-semibold">Your independence map</h2>;
-  if (problems.error || !attempts) {
+  if (problems.error || patterns.error || !attempts) {
     return (
       <>
         {heading}
@@ -39,8 +41,27 @@ export async function ProblemsSection() {
   }
 
   const thisYear = new Date().getFullYear();
+  const patternNames = new Map(patterns.data.map((p) => [p.id, p.name]));
+  const revisit = problemsToRevisit(problems.data, attempts);
   return (
     <>
+      {revisit.length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-xl font-semibold">Try the intended pattern</h2>
+          <ul className="mt-2 space-y-3">
+            {revisit.map(({ problem, used }) => (
+              <li key={problem.number}>
+                <Link href={`/attempts?problem=${problem.number}`} className="underline">
+                  {problem.number}. {problem.title}
+                </Link>
+                <p className={`text-sm ${mutedStyle}`}>
+                  {patternNote(patternNames.get(used)!, patternNames.get(problem.expected_pattern_id)!)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {heading}
       {attempts.length === 0 && (
         <p className={`mt-1 ${mutedStyle}`}>

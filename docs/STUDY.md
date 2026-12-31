@@ -164,3 +164,13 @@ A: One you've started but not finished. With several, the one with your latest a
 
 **Q: Why no blind redo for a problem you never solved?**
 A: A redo tests whether you can do it again. There is no "again" before the first solve.
+
+## Task 13: pattern check
+
+- `src/lib/pattern-check.ts`: decides when a solve used a different pattern, and words the message. `pattern-check.test.ts` tests it.
+
+**Q: Why is a blank pattern never flagged?**
+A: Blank means "not sure". Flagging it would be a guess.
+
+**Q: Why show nothing on the blind redo page?**
+A: Naming the expected pattern there would give the answer away.
