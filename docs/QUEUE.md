@@ -37,7 +37,7 @@ Start a local git repo and commit what exists now.
 Bring the stand-in database checks into the project, using PGlite as a development-only package.
 **Done when:** `npm test` runs every migration in order, and proves that one user can't read, change or delete another user's attempts.
 
-### [ ] 2. Log a normal attempt
+### [x] 2. Log a normal attempt
 Page `/log`: choose a problem, use a timer or type the minutes, then enter solved or not, help level, pattern used, code and notes. Saved as self-reported.
 **Done when:** the timer survives a refresh, bad values are rejected on the server too, and the saved row is correct.
 

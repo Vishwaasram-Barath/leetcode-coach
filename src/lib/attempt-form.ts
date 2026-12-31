@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+// Checks the "log an attempt" form on the server. Every value arrives as text.
+
+const tomorrow = () =>
+  new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+export const attemptFormSchema = z
+  .object({
+    problem: z.string("Choose a problem").regex(/^[1-9]\d{0,5}$/, "Choose a problem"),
+    date: z
+      .string("Choose a date")
+      .pipe(z.iso.date("Choose a date"))
+      // One day of slack, because your calendar can be ahead of the server's.
+      .refine((date) => date <= tomorrow(), "The date can't be in the future"),
+    solved: z.enum(["yes", "no"], "Choose whether you solved it"),
+    minutes: z
+      .string("Minutes must be a whole number or blank")
+      .regex(/^([1-9]\d{0,3})?$/, "Minutes must be a whole number from 1 to 9999, or blank"),
+    help_level: z.enum(["0", "1", "2", "3", "4", "unknown"], "Choose a help level"),
+    pattern: z.string("Choose a pattern").regex(/^([1-9]\d{0,3})?$/, "Choose a pattern"),
+    code: z.string("Code must be text").max(20000, "Code must be under 20,000 characters"),
+    notes: z.string("Notes must be text").max(2000, "Notes must be under 2,000 characters"),
+  })
+  // Turn the text into the database's columns.
+  .transform((form) => ({
+    problem_number: Number(form.problem),
+    attempted_on: form.date,
+    solved: form.solved === "yes",
+    minutes: form.minutes === "" ? null : Number(form.minutes),
+    help_level: form.help_level === "unknown" ? null : Number(form.help_level),
+    pattern_used_id: form.pattern === "" ? null : Number(form.pattern),
+    code: form.code.trim() === "" ? null : form.code,
+    notes: form.notes.trim() === "" ? null : form.notes.trim(),
+  }));

@@ -25,3 +25,22 @@ A: Postgres rules that decide which rows each user may see or change. The databa
 
 **Q: Why does blocked updating not raise an error?**
 A: Rows hidden by a policy are simply invisible, so the update matches 0 rows. Inserting a row in someone else's name does raise an error.
+
+## Task 2: log an attempt
+
+- `src/app/log/page.tsx`: the `/log` page. On the server it loads problems and patterns for the signed-in user.
+- `src/app/log/log-form.tsx`: the form in the browser, with the timer.
+- `src/app/log/actions.ts`: the server action that checks and saves the attempt.
+- `src/lib/attempt-form.ts`: the rules for each value, and how text becomes database columns.
+- `src/lib/attempt-form.test.ts`: tests those rules, and that the saved row reads back correctly.
+- `src/lib/timer.ts`: timer maths. `timer.test.ts` tests it.
+- `src/components/browser-values.ts`: reads the clock, today's date and the saved timer.
+- `src/components/attempt-fields.tsx`: the questions about an attempt, kept apart so other pages can reuse them.
+- `src/components/page-shell.tsx`: the frame shared by pages (back link, heading, loading text).
+- `src/components/styles.ts`: shared class names.
+
+**Q: How does the timer survive a refresh?**
+A: It saves the start time in `localStorage`, not a running count. After a refresh, time passed is simply now minus start.
+
+**Q: The form already has `required`. Why check again on the server?**
+A: Browser checks are only for convenience. Anyone can send a request straight to the server action.

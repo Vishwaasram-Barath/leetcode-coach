@@ -42,9 +42,14 @@ export async function AccountPanel({
         <p className="text-zinc-600 dark:text-zinc-400">
           {error ? "Couldn't load your attempts." : `Attempts saved: ${count ?? 0}`}
         </p>
-        <Link href="/import" className="mt-1 inline-block underline">
-          Import attempts
-        </Link>
+        <nav aria-label="Your pages" className="mt-2 flex flex-wrap gap-4">
+          <Link href="/log" className="underline">
+            Log an attempt
+          </Link>
+          <Link href="/import" className="underline">
+            Import attempts
+          </Link>
+        </nav>
       </div>
       <form action={signOut}>
         <button className={buttonStyle}>Sign out</button>

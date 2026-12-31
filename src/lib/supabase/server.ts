@@ -29,3 +29,10 @@ export async function createSupabaseClient() {
     },
   });
 }
+
+// The connection plus the signed-in user, or null when nobody is signed in.
+export async function getSignedIn() {
+  const supabase = await createSupabaseClient();
+  const user = (await supabase?.auth.getClaims())?.data?.claims;
+  return supabase && user ? { supabase, user } : null;
+}

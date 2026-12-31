@@ -1,0 +1,144 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import { AttemptFields, type Pattern } from "@/components/attempt-fields";
+import { useNow, useTimer, useToday } from "@/components/browser-values";
+import {
+  buttonStyle,
+  errorStyle,
+  fieldStyle,
+  secondaryButtonStyle,
+  successStyle,
+} from "@/components/styles";
+import { elapsedMs, formatTime, toMinutes } from "@/lib/timer";
+import { logAttempt, type SaveResult } from "./actions";
+
+export function LogForm({
+  problems,
+  patterns,
+  initialProblem,
+}: {
+  problems: { number: number; title: string }[];
+  patterns: Pattern[];
+  initialProblem: string;
+}) {
+  const { timer, start, stop, reset } = useTimer("log-timer");
+  const now = useNow();
+  const today = useToday();
+  const [typedMinutes, setTypedMinutes] = useState<string | null>(null);
+  const [typedDate, setTypedDate] = useState<string | null>(null);
+  const [result, setResult] = useState<SaveResult | null>(null);
+  const [isSaving, startSaving] = useTransition();
+
+  const elapsed = timer ? elapsedMs(timer, now || timer.startedAt) : 0;
+  const running = timer !== null && timer.stoppedAt === null;
+  // Typed minutes win. Otherwise the timer fills them in.
+  const minutes = typedMinutes ?? (timer ? String(toMinutes(elapsed)) : "");
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    // Sending it ourselves means a rejected form keeps what you typed.
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    setResult(null);
+    startSaving(async () => {
+      try {
+        const saved = await logAttempt(values);
+        setResult(saved);
+        if (saved.ok) {
+          form.reset();
+          reset();
+          setTypedMinutes(null);
+          setTypedDate(null);
+        }
+      } catch {
+        setResult({ ok: false, message: "Couldn't reach the app. Please try again." });
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={save} className="space-y-5">
+      <label className="block font-medium">
+        Problem
+        <select name="problem" required defaultValue={initialProblem} className={fieldStyle}>
+          <option value="" disabled>
+            Choose a problem…
+          </option>
+          {problems.map((problem) => (
+            <option key={problem.number} value={problem.number}>
+              {problem.number}. {problem.title}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className="rounded-lg border border-zinc-300 p-4 dark:border-zinc-700">
+        <legend className="px-1 font-medium">Time</legend>
+        <p role="timer" className="font-mono text-3xl">
+          {formatTime(elapsed)}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-3">
+          {running ? (
+            <button type="button" onClick={stop} className={secondaryButtonStyle}>
+              Stop timer
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setTypedMinutes(null);
+                start();
+              }}
+              className={secondaryButtonStyle}
+            >
+              {timer ? "Start again" : "Start timer"}
+            </button>
+          )}
+          {timer && (
+            <button type="button" onClick={reset} className={secondaryButtonStyle}>
+              Clear timer
+            </button>
+          )}
+        </div>
+        <label className="mt-3 block font-medium">
+          Minutes (the timer fills this in, or type them)
+          <input
+            name="minutes"
+            type="number"
+            min={1}
+            max={9999}
+            step={1}
+            value={minutes}
+            onChange={(event) => setTypedMinutes(event.target.value)}
+            className={fieldStyle}
+          />
+        </label>
+      </fieldset>
+
+      <label className="block font-medium">
+        Date
+        <input
+          name="date"
+          type="date"
+          required
+          max={today}
+          value={typedDate ?? today}
+          onChange={(event) => setTypedDate(event.target.value)}
+          className={fieldStyle}
+        />
+      </label>
+
+      <AttemptFields patterns={patterns} />
+
+      {result && (
+        <p role={result.ok ? "status" : "alert"} className={result.ok ? successStyle : errorStyle}>
+          {result.message}
+        </p>
+      )}
+      <button disabled={isSaving} className={buttonStyle}>
+        {isSaving ? "Saving…" : "Save attempt"}
+      </button>
+    </form>
+  );
+}
