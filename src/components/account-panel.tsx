@@ -46,6 +46,9 @@ export async function AccountPanel({
           <Link href="/log" className="underline">
             Log an attempt
           </Link>
+          <Link href="/redo" className="underline">
+            Blind redo
+          </Link>
           <Link href="/import" className="underline">
             Import attempts
           </Link>

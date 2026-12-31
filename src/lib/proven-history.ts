@@ -39,3 +39,22 @@ export function getProvenHistory(redos: BlindRedo[]): ProvenEvent[] {
 export function isProvenNow(redos: BlindRedo[]): boolean {
   return getProvenHistory(redos).at(-1)?.change === "gained";
 }
+
+export type RedoStatus = "not-yet" | "one-pass" | "proven";
+
+export const redoStatusLabels: Record<RedoStatus, string> = {
+  "not-yet": "Not yet",
+  "one-pass": "One solo pass",
+  proven: "Proven",
+};
+
+// Where ONE problem stands today. Pass in its blind redos only.
+export function getRedoStatus(redos: BlindRedo[]): RedoStatus {
+  if (isProvenNow(redos)) return "proven";
+  const latest = [...redos].sort(
+    (a, b) =>
+      b.attemptedOn.localeCompare(a.attemptedOn) ||
+      Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  )[0];
+  return latest?.solved ? "one-pass" : "not-yet";
+}

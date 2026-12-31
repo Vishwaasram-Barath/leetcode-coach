@@ -44,3 +44,18 @@ A: It saves the start time in `localStorage`, not a running count. After a refre
 
 **Q: The form already has `required`. Why check again on the server?**
 A: Browser checks are only for convenience. Anyone can send a request straight to the server action.
+
+## Task 3: blind redo
+
+- `src/app/redo/page.tsx`: the `/redo` page. It loads only the problem's title, difficulty and link, so old notes can't leak.
+- `src/app/redo/redo-panel.tsx`: the timer and the two ending buttons.
+- `src/app/redo/actions.ts`: saves the result and says where the problem now stands.
+- `src/lib/redo-form.ts`: checks the ending and builds the row (tracked, help level 0).
+- `src/lib/dates.ts`: today's date in the user's time zone.
+- `src/lib/redo-form.test.ts`: tests both endings and that two passes on separate days give Proven.
+
+**Q: Why does the server work out the date of a redo?**
+A: Proven needs two separate days. If the browser sent the date, one sitting could claim two days.
+
+**Q: Why hide the topic as well as the notes?**
+A: A topic such as "Stack" gives the method away, and the redo tests whether you can find it.

@@ -41,7 +41,7 @@ Bring the stand-in database checks into the project, using PGlite as a developme
 Page `/log`: choose a problem, use a timer or type the minutes, then enter solved or not, help level, pattern used, code and notes. Saved as self-reported.
 **Done when:** the timer survives a refresh, bad values are rejected on the server too, and the saved row is correct.
 
-### [ ] 3. Blind redo
+### [x] 3. Blind redo
 Start from a problem with old notes, code and pattern hidden. The timer is always on. It ends with either **LeetCode accepted it** or **I needed help**, which counts as not solved.
 **Done when:** it saves as tracked with help level 0, both endings are tested, and two passes on separate days give Proven.
 
