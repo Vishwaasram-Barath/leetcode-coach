@@ -157,13 +157,16 @@ A: `localStorage` belongs to the browser, not the account. The next person would
 
 ## Task 12: better choices in today's plan
 
-- No new files. `src/lib/plan.ts` now prefers a topic you've started, and marks never-solved problems "Finish this one".
+- No new files. `src/lib/plan.ts` now prefers a topic you've started, and shows a started but unsolved problem as "Finish this one", in place of a new one.
 
 **Q: Which topic does the new problem come from?**
 A: One you've started but not finished. With several, the one with your latest attempt. Otherwise the earliest untouched one.
 
 **Q: Why no blind redo for a problem you never solved?**
 A: A redo tests whether you can do it again. There is no "again" before the first solve.
+
+**Q: Why isn't an unfinished problem in the redo list?**
+A: That list has three places and shows the most overdue first. A long backlog would hide it for weeks.
 
 ## Task 13: pattern check
 
@@ -199,3 +202,18 @@ A: When something unexpected is thrown. Problems the code expects, such as a fai
 
 **Q: What does "Try again" do?**
 A: It asks Next.js to fetch and draw that page again, so a passing fault clears without reloading the whole site.
+
+## Redesign
+
+- `src/app/globals.css`: names every colour once, for light and dark. The rest of the app uses the names, such as `bg-surface`.
+- `src/components/site-header.tsx`: the menu on every page.
+- `src/components/next-step.tsx`: the yellow box on the home page. It uses the same `buildPlan` as Today's plan.
+- `src/components/independence-map.tsx`: the map, with one tile per problem.
+- `src/components/tile.tsx`: draws one tile.
+- `src/lib/map-tile.ts`: decides what a tile says, from "Not tried" to "Proven".
+
+**Q: Why name colours by their job, not by their shade?**
+A: Dark mode and later changes only need an edit in one file. "Surface" can be white in light mode and navy in dark mode.
+
+**Q: Is colour the only way to tell tiles apart?**
+A: No. Each tile has a name for screen readers and on hover, and there is a list by name under the map.

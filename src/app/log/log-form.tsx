@@ -110,7 +110,7 @@ export function LogForm({
         </select>
       </label>
 
-      <fieldset className="rounded-lg border border-zinc-300 p-4 dark:border-zinc-700">
+      <fieldset className="rounded-lg border border-line p-4">
         <legend className="px-1 font-medium">Time</legend>
         <p role="timer" className="font-mono text-3xl">
           {formatTime(elapsed)}

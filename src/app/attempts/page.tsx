@@ -4,7 +4,7 @@ import { EvidenceBadge } from "@/components/evidence-badge";
 import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { ProblemPicker } from "@/components/problem-picker";
-import { errorStyle, mutedStyle } from "@/components/styles";
+import { errorStyle, linkStyle, mutedStyle } from "@/components/styles";
 import { canEdit } from "@/lib/attempt-rules";
 import { helpLevels } from "@/lib/help-level";
 import { patternNote, usedOtherPattern } from "@/lib/pattern-check";
@@ -64,20 +64,20 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
         {chosen.number}. {chosen.title}
       </h2>
       <p className="mt-2 flex flex-wrap gap-4">
-        <Link href="/attempts" className="underline">
+        <Link href="/attempts" className={linkStyle}>
           Choose another problem
         </Link>
-        <Link href={`/log?problem=${chosen.number}`} className="underline">
+        <Link href={`/log?problem=${chosen.number}`} className={linkStyle}>
           Log an attempt
         </Link>
-        <Link href={`/redo?problem=${chosen.number}`} className="underline">
+        <Link href={`/redo?problem=${chosen.number}`} className={linkStyle}>
           Blind redo
         </Link>
       </p>
       {attempts.data.length === 0 ? (
         <p className="mt-6">No attempts at this problem yet.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+        <ul className="mt-4 divide-y divide-line">
           {attempts.data.map((attempt) => (
             <li key={attempt.id} className="space-y-2 py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -105,7 +105,7 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
               {attempt.code && (
                 <details>
                   <summary className="cursor-pointer text-sm underline">Show code</summary>
-                  <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg border border-zinc-300 p-3 text-sm dark:border-zinc-700">
+                  <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg border border-line p-3 text-sm">
                     {attempt.code}
                   </pre>
                 </details>
@@ -115,7 +115,7 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
                   <Link
                     href={`/attempts/edit?id=${attempt.id}`}
                     aria-label={`Edit attempt from ${attempt.attempted_on}`}
-                    className="underline"
+                    className={linkStyle}
                   >
                     Edit
                   </Link>

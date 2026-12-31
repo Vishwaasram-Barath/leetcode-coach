@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useToday } from "@/components/browser-values";
-import { mutedStyle } from "@/components/styles";
+import { mutedStyle, secondaryButtonStyle } from "@/components/styles";
 import type { AttemptSummary, Problem } from "@/lib/independence-map";
 import { buildPlan } from "@/lib/plan";
 
@@ -16,46 +16,68 @@ export function PlanView({
 }) {
   const today = useToday();
   if (!today) return <p role="status">Loading…</p>;
-  const { newProblem, redos } = buildPlan(problems, attempts, today);
+  const { unfinished, newProblem, redos } = buildPlan(problems, attempts, today);
+
+  const next = unfinished ?? newProblem;
+  const nextSection = (
+    <section>
+      <h2 className="text-xl font-bold">{unfinished ? "Finish this one" : "New problem"}</h2>
+      {next ? (
+        <ul>
+          <PlanRow {...next} page="log" action="Log it" />
+        </ul>
+      ) : (
+        <p className="mt-2">You have tried every problem.</p>
+      )}
+    </section>
+  );
 
   return (
     <div className="space-y-8">
+      {unfinished && nextSection}
       <section>
-        <h2 className="text-xl font-semibold">Go back to</h2>
+        <h2 className="text-xl font-bold">Go back to</h2>
         {redos.length === 0 ? (
           <p className="mt-2">Nothing is due today.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
-            {redos.map(({ problem, reason, finish }) => (
-              <li key={problem.number} className="py-3">
-                <Link
-                  href={`/${finish ? "log" : "redo"}?problem=${problem.number}`}
-                  className="font-medium underline"
-                >
-                  {problem.number}. {problem.title}
-                </Link>
-                <p className={`text-sm ${mutedStyle}`}>
-                  {finish && <strong className="font-medium text-foreground">Finish this one. </strong>}
-                  {reason}
-                </p>
-              </li>
+          <ul className="divide-y divide-line">
+            {redos.map(({ problem, reason }) => (
+              <PlanRow key={problem.number} problem={problem} reason={reason} page="redo" action="Redo" />
             ))}
           </ul>
         )}
       </section>
-      <section>
-        <h2 className="text-xl font-semibold">New problem</h2>
-        {newProblem ? (
-          <div className="mt-2 py-1">
-            <Link href={`/log?problem=${newProblem.problem.number}`} className="font-medium underline">
-              {newProblem.problem.number}. {newProblem.problem.title}
-            </Link>
-            <p className={`text-sm ${mutedStyle}`}>{newProblem.reason}</p>
-          </div>
-        ) : (
-          <p className="mt-2">You have tried every problem.</p>
-        )}
-      </section>
+      {!unfinished && nextSection}
     </div>
+  );
+}
+
+function PlanRow({
+  problem,
+  reason,
+  page,
+  action,
+}: {
+  problem: Problem;
+  reason: string;
+  page: "log" | "redo";
+  action: string;
+}) {
+  return (
+    <li className="flex items-center justify-between gap-4 py-4">
+      <div>
+        <p className="font-medium">
+          {problem.number}. {problem.title}
+        </p>
+        <p className={`text-sm ${mutedStyle}`}>{reason}</p>
+      </div>
+      <Link
+        href={`/${page}?problem=${problem.number}`}
+        aria-label={`${action}: ${problem.number}. ${problem.title}`}
+        className={`shrink-0 ${secondaryButtonStyle}`}
+      >
+        {action}
+      </Link>
+    </li>
   );
 }

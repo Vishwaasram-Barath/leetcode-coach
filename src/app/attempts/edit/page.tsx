@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
-import { errorStyle } from "@/components/styles";
+import { errorStyle, linkStyle } from "@/components/styles";
 import { canEdit } from "@/lib/attempt-rules";
 import { loadTags } from "@/lib/load-mistakes";
 import { getSession } from "@/lib/supabase/server";
@@ -25,7 +25,7 @@ async function EditSection({ searchParams }: Pick<PageProps<"/attempts/edit">, "
 
   const notFound = (
     <p>
-      That attempt wasn&apos;t found. <Link href="/attempts" className="underline">My attempts</Link>
+      That attempt wasn&apos;t found. <Link href="/attempts" className={linkStyle}>My attempts</Link>
     </p>
   );
   if (typeof id !== "string" || !/^[1-9]\d{0,14}$/.test(id)) return notFound;
@@ -52,7 +52,7 @@ async function EditSection({ searchParams }: Pick<PageProps<"/attempts/edit">, "
 
   return (
     <div className="space-y-5">
-      <Link href={`/attempts?problem=${attempt.problem_number}`} className="underline">
+      <Link href={`/attempts?problem=${attempt.problem_number}`} className={linkStyle}>
         Back to this problem&apos;s attempts
       </Link>
       {canEdit(attempt) ? (

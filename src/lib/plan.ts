@@ -7,7 +7,7 @@ import {
   type Problem,
 } from "./independence-map.ts";
 
-// Today's plan: one new problem and up to three redos.
+// Today's plan: one problem to finish or start, and up to three redos.
 
 // How many days after the latest attempt a redo is due.
 export function redoAfterDays(latest: AttemptSummary, proven: boolean) {
@@ -37,20 +37,32 @@ export function buildPlan(problems: Problem[], attempts: AttemptSummary[], today
   const thisYear = Number(today.slice(0, 4));
   const solvedOnce = new Set(attempts.filter((a) => a.solved).map((a) => a.problem_number));
 
-  const redos = topics
-    .flatMap((t) => t.entries)
+  const entries = topics.flatMap((t) => t.entries);
+
+  // Started but never solved. It comes before anything new, and it isn't a
+  // redo: there is nothing to redo blind before the first solve.
+  const latestUnfinished = attempts
+    .filter((a) => !solvedOnce.has(a.problem_number))
+    .sort(newestFirst)[0];
+  const unfinishedProblem = problems.find((p) => p.number === latestUnfinished?.problem_number);
+  const unfinished = unfinishedProblem
+    ? {
+        problem: unfinishedProblem,
+        reason: `You last tried it on ${formatDay(latestUnfinished.attempted_on, thisYear)}.`,
+      }
+    : null;
+
+  const redos = entries
     .flatMap((entry) => {
       const { latest } = entry;
-      if (!latest) return [];
+      if (!latest || !solvedOnce.has(entry.problem.number)) return [];
       const wait = redoAfterDays(latest, entry.status === "proven");
       const overdue = dayNumber(today) - dayNumber(latest.attempted_on) - wait;
       if (overdue < 0) return [];
       const when =
         overdue === 0 ? "Due today." : `${overdue} ${overdue === 1 ? "day" : "days"} overdue.`;
       const reason = `${whatHappened(entry, latest)} on ${formatDay(latest.attempted_on, thisYear)}. ${when}`;
-      // Never solved: there is nothing to redo blind yet, so finish it first.
-      const finish = !solvedOnce.has(entry.problem.number);
-      return [{ problem: entry.problem, overdue, reason, finish }];
+      return [{ problem: entry.problem, overdue, reason }];
     })
     .sort((a, b) => b.overdue - a.overdue || a.problem.number - b.problem.number)
     .slice(0, 3);
@@ -72,9 +84,9 @@ export function buildPlan(problems: Problem[], attempts: AttemptSummary[], today
     .map((e) => e.problem)
     .sort((a, b) => rank(a) - rank(b) || a.number - b.number)[0];
   const why = started ? `you've started ${next?.topic}` : `next in ${next?.topic}`;
-  const newProblem = next
+  const newProblem = next && !unfinished
     ? { problem: next, reason: `${next.difficulty}, ${why}. You haven't tried it.` }
     : null;
 
-  return { newProblem, redos };
+  return { unfinished, newProblem, redos };
 }

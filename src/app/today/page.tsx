@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Today's plan | LeetCode Coach" };
 
 export default function TodayPage() {
   return (
-    <PageShell title="Today's plan">
+    <PageShell title="Today's plan" intro="Pick one. You don't have to finish the list.">
       <PlanSection />
     </PageShell>
   );

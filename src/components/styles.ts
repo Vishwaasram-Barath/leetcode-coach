@@ -1,10 +1,13 @@
-// Class names shared by the forms, so they all look the same.
-export const buttonStyle =
-  "cursor-pointer rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:cursor-default disabled:opacity-60";
-export const secondaryButtonStyle =
-  "cursor-pointer rounded-lg border border-zinc-400 px-4 py-2 font-medium disabled:cursor-default disabled:opacity-60 dark:border-zinc-600";
+// Class names shared across the app, so everything looks the same.
+const button =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-5 py-2 font-semibold transition-colors disabled:cursor-default disabled:opacity-60";
+export const buttonStyle = `${button} bg-action text-on-action hover:bg-action/85`;
+export const secondaryButtonStyle = `${button} bg-raised text-ink hover:bg-line`;
 export const fieldStyle =
-  "mt-1 block w-full rounded-lg border border-zinc-300 bg-background p-2 dark:border-zinc-700";
-export const mutedStyle = "text-zinc-600 dark:text-zinc-400";
-export const errorStyle = "font-medium text-red-700 dark:text-red-400";
-export const successStyle = "font-medium text-green-700 dark:text-green-400";
+  "mt-1.5 block min-h-11 w-full rounded-xl border border-line bg-page px-3 py-2 font-normal";
+export const cardStyle = "rounded-2xl bg-surface p-5 sm:p-6";
+export const linkStyle =
+  "font-medium underline decoration-line decoration-2 underline-offset-4 hover:decoration-action";
+export const mutedStyle = "text-muted";
+export const errorStyle = "font-medium text-bad";
+export const successStyle = "font-medium text-good";

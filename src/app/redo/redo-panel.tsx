@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import {
   buttonStyle,
   fieldStyle,
+  linkStyle,
   secondaryButtonStyle,
 } from "@/components/styles";
 import { elapsedMs, formatTime } from "@/lib/timer";
@@ -78,11 +79,11 @@ export function RedoPanel({
 
   return (
     <div className="space-y-5">
-      <p role="timer" className="font-mono text-4xl">
+      <p role="timer" className="font-mono text-5xl font-medium">
         {formatTime(elapsedMs(timer, now || timer.startedAt))}
       </p>
       {/* Focus moves here, so keyboard users don't lose their place. */}
-      <a ref={focusOnAppear} href={problem.url} target="_blank" rel="noreferrer" className="inline-block underline">
+      <a ref={focusOnAppear} href={problem.url} target="_blank" rel="noreferrer" className={`inline-block ${linkStyle}`}>
         Open on LeetCode (new tab)
       </a>
       <label className="block font-medium">

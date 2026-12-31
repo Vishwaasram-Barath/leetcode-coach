@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { buttonStyle, errorStyle, secondaryButtonStyle } from "@/components/styles";
+import { buttonStyle, errorStyle, linkStyle, secondaryButtonStyle } from "@/components/styles";
 import { deleteAttempt } from "./actions";
 
 // Asks first. Nothing is deleted until the second button is pressed.
@@ -33,7 +33,7 @@ export function DeleteButton({ id, label }: { id: number; label: string }) {
           setAsking(true);
           setAsked(true);
         }}
-        className="cursor-pointer underline"
+        className={`cursor-pointer ${linkStyle}`}
       >
         Delete
       </button>

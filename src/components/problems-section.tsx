@@ -1,37 +1,42 @@
 import Link from "next/link";
 import { EvidenceBadge } from "@/components/evidence-badge";
-import { errorStyle, mutedStyle } from "@/components/styles";
-import type { Evidence } from "@/lib/evidence";
-import {
-  buildMap,
-  describeHistory,
-  type AttemptSummary,
-  type MapEntry,
-} from "@/lib/independence-map";
+import { IndependenceMap } from "@/components/independence-map";
+import { NextStep } from "@/components/next-step";
+import { cardStyle, errorStyle, linkStyle, mutedStyle } from "@/components/styles";
+import { Swatch, Tile, tileGridStyle } from "@/components/tile";
+import { evidenceInfo, type Evidence } from "@/lib/evidence";
+import { buildMap, type AttemptSummary } from "@/lib/independence-map";
 import { loadAttempts } from "@/lib/load-attempts";
 import { loadLinks, loadTags, type LoadedTags } from "@/lib/load-mistakes";
+import { tileLabels, tileStates } from "@/lib/map-tile";
 import { repeatedMistakes, type Link as MistakeLink } from "@/lib/mistakes";
 import { patternNote, problemsToRevisit } from "@/lib/pattern-check";
-import { redoStatusLabels } from "@/lib/proven-history";
 import { sampleProblems } from "@/lib/sample-problems";
 import { getSession } from "@/lib/supabase/server";
 
 // Signed in: your own independence map. Signed out: made-up samples.
 export async function ProblemsSection() {
   const session = await getSession();
-  if (session.status === "signed-out") return <SampleProblems />;
-  // The box above already says it can't connect.
+  if (session.status === "signed-out") {
+    return (
+      <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
+        <SampleProblems />
+        <LabelMeanings />
+      </div>
+    );
+  }
+  // The line above already says it can't connect.
   if (session.status === "unreachable") return <p>Your map can&apos;t be loaded right now.</p>;
 
   const [problems, patterns, attempts, mistakes, links] = await Promise.all([
-    session.supabase.from("problems").select("number, title, topic, expected_pattern_id").order("number"),
+    session.supabase.from("problems").select("number, title, topic, difficulty, expected_pattern_id").order("number"),
     session.supabase.from("patterns").select("id, name"),
     loadAttempts(session.supabase),
     loadTags(session.supabase),
     loadLinks(session.supabase),
   ]);
 
-  const heading = <h2 className="text-xl font-semibold">Your independence map</h2>;
+  const heading = <h2 className="text-2xl font-bold">Your independence map</h2>;
   if (problems.error || patterns.error || !attempts) {
     return (
       <>
@@ -49,52 +54,43 @@ export async function ProblemsSection() {
     );
   }
 
-  const thisYear = new Date().getFullYear();
   const patternNames = new Map(patterns.data.map((p) => [p.id, p.name]));
   const revisit = problemsToRevisit(problems.data, attempts);
   return (
-    <>
-      {revisit.length > 0 && (
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold">Try the intended pattern</h2>
-          <ul className="mt-2 space-y-3">
-            {revisit.map(({ problem, used }) => (
-              <li key={problem.number}>
-                <Link href={`/attempts?problem=${problem.number}`} className="underline">
-                  {problem.number}. {problem.title}
-                </Link>
-                <p className={`text-sm ${mutedStyle}`}>
-                  {patternNote(patternNames.get(used)!, patternNames.get(problem.expected_pattern_id)!)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <RepeatedMistakes mistakes={mistakes} links={links} attempts={attempts} />
-      {heading}
-      {attempts.length === 0 && (
-        <p className={`mt-1 ${mutedStyle}`}>
-          No attempts yet. <Link href="/log" className="underline">Log your first one</Link>.
-        </p>
-      )}
-      {buildMap(problems.data, attempts).map(({ topic, entries }) => (
-        <details
-          key={topic}
-          open={entries.some((e) => e.attemptCount > 0)}
-          className="mt-4 rounded-xl border border-zinc-200 px-4 py-3 dark:border-zinc-800"
-        >
-          <summary className="cursor-pointer font-medium">
-            {topic} · {entries.filter((e) => e.status === "proven").length} of {entries.length} Proven
-          </summary>
-          <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
-            {entries.map((entry) => (
-              <ProblemRow key={entry.problem.number} entry={entry} thisYear={thisYear} />
-            ))}
-          </ul>
-        </details>
-      ))}
-    </>
+    <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
+      <div className="space-y-5">
+        <NextStep problems={problems.data} attempts={attempts} />
+        <IndependenceMap topics={buildMap(problems.data, attempts)} thisYear={new Date().getFullYear()} />
+      </div>
+      <div className="space-y-5">
+        <RepeatedMistakes mistakes={mistakes} links={links} attempts={attempts} />
+        {revisit.length > 0 && (
+          <section className={cardStyle}>
+            <h2 className="text-xl font-bold">Try the intended pattern</h2>
+            <p className={`mt-1 ${mutedStyle}`}>You solved these another way.</p>
+            {/* Closed at first: the pattern's name is a hint for a blind redo. */}
+            <details className="mt-2">
+              <summary className="min-h-11 cursor-pointer content-center font-medium">
+                Show {revisit.length} {revisit.length === 1 ? "problem" : "problems"} (has hints)
+              </summary>
+              <ul className="mt-1 space-y-4">
+                {revisit.map(({ problem, used }) => (
+                  <li key={problem.number}>
+                    <Link href={`/attempts?problem=${problem.number}`} className={linkStyle}>
+                      {problem.number}. {problem.title}
+                    </Link>
+                    <p className={`mt-0.5 text-sm ${mutedStyle}`}>
+                      {patternNote(patternNames.get(used)!, patternNames.get(problem.expected_pattern_id)!)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
+        )}
+        <LabelMeanings />
+      </div>
+    </div>
   );
 }
 
@@ -113,8 +109,8 @@ function RepeatedMistakes({
     : !links && "Couldn't load your mistakes.";
   if (!problem && repeated.length === 0) return null;
   return (
-    <div className="mb-8">
-      <h2 className="text-xl font-semibold">Repeated mistakes</h2>
+    <section className={cardStyle}>
+      <h2 className="text-xl font-bold">Repeated mistakes</h2>
       {problem && <p className={`mt-2 ${mutedStyle}`}>{problem}</p>}
       <ul className="mt-2 space-y-3">
         {repeated.map(({ tag, count, problems }) => (
@@ -127,7 +123,7 @@ function RepeatedMistakes({
               {problems.map((number, i) => (
                 <span key={number}>
                   {i > 0 && ", "}
-                  <Link href={`/attempts?problem=${number}`} className="underline">
+                  <Link href={`/attempts?problem=${number}`} className={linkStyle}>
                     problem {number}
                   </Link>
                 </span>
@@ -136,53 +132,47 @@ function RepeatedMistakes({
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
-// Where the result came from: Proven, or else the latest attempt's source.
-function evidenceOf({ status, latest }: MapEntry): Evidence | null {
-  if (status === "proven") return "proven";
-  if (!latest) return null;
-  return latest.source === "tracked" ? "tracked" : "self-reported";
-}
+const evidenceLevels: Evidence[] = ["self-reported", "tracked", "proven"];
 
-function ProblemRow({ entry, thisYear }: { entry: MapEntry; thisYear: number }) {
-  const { problem, status, history } = entry;
-  const evidence = evidenceOf(entry);
+function LabelMeanings() {
   return (
-    <li className="py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href={`/attempts?problem=${problem.number}`} className="underline">
-          {problem.number}. {problem.title}
-        </Link>
-        <span className="flex items-center gap-2">
-          {status !== "proven" && <span className="text-sm font-medium">{redoStatusLabels[status]}</span>}
-          {evidence && <EvidenceBadge evidence={evidence} />}
-        </span>
-      </div>
-      {history.length > 0 && (
-        <p className={`text-sm ${mutedStyle}`}>{describeHistory(history, thisYear)}</p>
-      )}
-    </li>
+    <section className={cardStyle}>
+      <h2 className="text-xl font-bold">What the labels mean</h2>
+      <dl className="mt-3 space-y-4">
+        {evidenceLevels.map((level) => (
+          <div key={level}>
+            <dt>
+              <EvidenceBadge evidence={level} />
+            </dt>
+            <dd className={`mt-1.5 text-sm ${mutedStyle}`}>{evidenceInfo[level].meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
 function SampleProblems() {
   return (
-    <>
-      <h2 className="text-xl font-semibold">Sample problems</h2>
-      <p className={`mt-1 ${mutedStyle}`}>Made-up results, just to show the idea.</p>
-      <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+    <section className={cardStyle}>
+      <h2 className="text-2xl font-bold">What your map could look like</h2>
+      <p className={`mt-1 ${mutedStyle}`}>Made-up results. Every problem is one tile.</p>
+      <div className={`mt-5 ${tileGridStyle}`}>
         {sampleProblems.map((problem) => (
-          <li key={problem.number} className="flex items-center justify-between gap-4 py-4">
-            <span>
-              {problem.number}. {problem.title}
-            </span>
-            <EvidenceBadge evidence={problem.evidence} />
+          <Tile key={problem.number} {...problem} />
+        ))}
+      </div>
+      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+        {tileStates.map((state) => (
+          <li key={state} className="flex items-center gap-2">
+            <Swatch state={state} /> {tileLabels[state]}
           </li>
         ))}
       </ul>
-    </>
+    </section>
   );
 }

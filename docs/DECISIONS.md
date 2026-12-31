@@ -69,7 +69,7 @@
 
 ## Task 12
 - "Never solved" means no attempt of any kind is marked solved.
-- It keeps the same due dates as other problems, so it appears after 2 days.
+- Changed later by the owner: an unfinished problem now shows straight away, in place of the new problem. It used to wait 2 days and could be buried under older redos. With several, the latest is shown.
 - The plan's "Redo" heading is now "Go back to", because it also holds problems to finish.
 
 ## Task 13
@@ -85,3 +85,10 @@
 
 ## Task 15
 - The error page was tested with a failure added for one build and then removed. It was not committed.
+
+## Redesign
+
+- The owner found the first design too plain. The home page now leads with one next step, then the map.
+- Map tiles show how a problem went. Labels (Self-reported, Tracked, Proven) show how sure we are. They answer different questions, so only Proven shares a colour.
+- "Try the intended pattern" starts closed on the home page, because a pattern's name is a hint for a blind redo.
+- The app tells Dark Reader to leave it alone, because it has its own dark colours.

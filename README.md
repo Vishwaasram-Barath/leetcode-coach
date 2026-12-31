@@ -10,7 +10,7 @@ Status: early work in progress. It runs on your computer and is not online yet.
 - Log an attempt with a timer, or import past attempts from a CSV file.
 - Blind redo: solve a problem again with your old notes and code hidden.
 - Independence map: each problem is Not yet, One solo pass, or Proven, with its history.
-- Today's plan: one new problem and up to three problems to go back to.
+- Today's plan: one problem to finish or start, and up to three to go back to.
 - Pattern check: says when your solution used a different pattern from the intended one.
 - Repeated mistakes: tick what went wrong, and see what keeps coming back.
 - Unsaved text survives a refresh and is cleared when you sign out.

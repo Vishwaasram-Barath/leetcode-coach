@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { buttonStyle } from "@/components/styles";
+import { buttonStyle, linkStyle } from "@/components/styles";
 
 // Shown instead of a page when something unexpected breaks.
 export default function ErrorPage({ retry }: { retry: () => void }) {
@@ -13,7 +13,7 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
         <button type="button" onClick={() => retry()} className={buttonStyle}>
           Try again
         </button>
-        <Link href="/" className="underline">
+        <Link href="/" className={linkStyle}>
           Back to home
         </Link>
       </div>

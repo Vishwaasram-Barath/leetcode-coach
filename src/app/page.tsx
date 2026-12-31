@@ -1,43 +1,21 @@
 import { Suspense } from "react";
 import { AccountPanel } from "@/components/account-panel";
 import { ProblemsSection } from "@/components/problems-section";
-import { evidenceInfo, type Evidence } from "@/lib/evidence";
-
-const evidenceLevels: Evidence[] = ["self-reported", "tracked", "proven"];
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <p className="font-medium text-zinc-600 dark:text-zinc-400">LeetCode Coach</p>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight">
-        Can you solve this alone yet?
-      </h1>
-
-      <section className="mt-8 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Can you solve this alone yet?</h1>
         <Suspense fallback={<p>Checking sign-in…</p>}>
           <AccountPanel searchParams={searchParams} />
         </Suspense>
-      </section>
-
-      <section className="mt-10">
+      </div>
+      <div className="mt-8">
         <Suspense fallback={<p role="status">Loading problems…</p>}>
           <ProblemsSection />
         </Suspense>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">What the labels mean</h2>
-        <dl className="mt-4 space-y-4">
-          {evidenceLevels.map((level) => (
-            <div key={level}>
-              <dt className="font-medium">{evidenceInfo[level].label}</dt>
-              <dd className="text-zinc-600 dark:text-zinc-400">
-                {evidenceInfo[level].meaning}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      </div>
     </main>
   );
 }

@@ -45,10 +45,10 @@ test("Proven: 30 days", () => {
 });
 
 test("a redo appears on its due day, not before", () => {
-  const attempts = [attempt({ solved: false })];
+  const attempts = [attempt({ help_level: 3 })];
   assert.equal(buildPlan(problems, attempts, "2027-01-02").redos.length, 0);
   const due = buildPlan(problems, attempts, "2027-01-03").redos;
-  assert.equal(due[0].reason, "Not solved on 1 Jan. Due today.");
+  assert.equal(due[0].reason, "You needed the code on 1 Jan. Due today.");
 });
 
 test("a Proven problem waits 30 days from the latest pass", () => {
@@ -65,7 +65,7 @@ test("only the latest attempt counts", () => {
 
 test("at most three redos, most overdue first", () => {
   const attempts = [1, 49, 217, 20].map((problem_number, i) =>
-    attempt({ problem_number, solved: false, attempted_on: `2027-01-0${4 - i}` }),
+    attempt({ problem_number, help_level: 3, attempted_on: `2027-01-0${4 - i}` }),
   );
   const { redos } = buildPlan(problems, attempts, "2027-01-20");
   assert.deepEqual(redos.map((r) => r.problem.number), [20, 217, 49]);
@@ -81,7 +81,11 @@ test("suggests the easiest untried problem of the earliest topic", () => {
 
 test("nothing due, and nothing left that is new", () => {
   const attempts = problems.map((p) => attempt({ problem_number: p.number }));
-  assert.deepEqual(buildPlan(problems, attempts, "2027-01-02"), { newProblem: null, redos: [] });
+  assert.deepEqual(buildPlan(problems, attempts, "2027-01-02"), {
+    unfinished: null,
+    newProblem: null,
+    redos: [],
+  });
 });
 
 const next = (attempts: AttemptSummary[]) =>
@@ -105,10 +109,36 @@ test("a finished topic is left behind, and nothing started means the first", () 
   assert.equal(next([]), 1);
 });
 
-test("a problem never solved says to finish it, not to redo it blind", () => {
-  const redos = (attempts: AttemptSummary[]) => buildPlan(problems, attempts, "2027-01-10").redos;
+test("an unfinished problem comes before a new one, even before it is due", () => {
+  const failed = attempt({ problem_number: 20, solved: false, attempted_on: "2027-01-09" });
+  const plan = buildPlan(problems, [attempt(), failed], "2027-01-10");
+  assert.equal(plan.unfinished?.problem.number, 20);
+  assert.equal(plan.unfinished?.reason, "You last tried it on 9 Jan.");
+  assert.equal(plan.newProblem, null);
+});
+
+test("an unfinished problem is never listed as a blind redo", () => {
   const failed = attempt({ solved: false, attempted_on: "2027-01-02" });
-  assert.equal(redos([failed])[0].finish, true);
-  // Solved once before, so a blind redo makes sense.
-  assert.equal(redos([attempt(), failed])[0].finish, false);
+  assert.deepEqual(buildPlan(problems, [failed], "2027-01-20").redos, []);
+});
+
+test("with several unfinished problems, the latest one is shown", () => {
+  const older = attempt({ problem_number: 20, solved: false, attempted_on: "2027-01-02" });
+  const newer = attempt({ problem_number: 49, solved: false, attempted_on: "2027-01-05" });
+  assert.equal(buildPlan(problems, [older, newer], "2027-01-10").unfinished?.problem.number, 49);
+});
+
+test("solving it brings back the new problem", () => {
+  const failed = attempt({ problem_number: 20, solved: false });
+  const solved = attempt({ problem_number: 20, attempted_on: "2027-01-02" });
+  const plan = buildPlan(problems, [failed, solved], "2027-01-03");
+  assert.equal(plan.unfinished, null);
+  assert.equal(plan.newProblem?.problem.number, 155);
+});
+
+test("failing a problem you once solved makes it a redo, not unfinished", () => {
+  const failed = attempt({ solved: false, attempted_on: "2027-01-02" });
+  const plan = buildPlan(problems, [attempt(), failed], "2027-01-10");
+  assert.equal(plan.unfinished, null);
+  assert.equal(plan.redos[0].reason, "Not solved on 2 Jan. 6 days overdue.");
 });

@@ -16,8 +16,8 @@ export function MistakeCheckboxes({
       <legend className="font-medium">Mistakes you made (optional)</legend>
       <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
         {loaded.tags.map((tag) => (
-          <label key={tag.id} className="flex items-center gap-2 py-1">
-            <input type="checkbox" name="mistake" value={tag.id} defaultChecked={ticked.has(String(tag.id))} />
+          <label key={tag.id} className="flex items-center min-h-11 gap-3 rounded-lg px-2 hover:bg-raised">
+            <input type="checkbox" name="mistake" className="size-5 shrink-0 accent-action" value={tag.id} defaultChecked={ticked.has(String(tag.id))} />
             {tag.name}
           </label>
         ))}

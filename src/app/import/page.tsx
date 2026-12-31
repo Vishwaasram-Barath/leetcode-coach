@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { NotSignedIn } from "@/components/not-signed-in";
-import { Suspense } from "react";
+import { PageShell } from "@/components/page-shell";
 import { getSession } from "@/lib/supabase/server";
 import { ImportForm } from "./import-form";
 
@@ -9,18 +8,9 @@ export const metadata: Metadata = { title: "Import attempts | LeetCode Coach" };
 
 export default function ImportPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <Link href="/" className="underline">
-        Back to home
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold tracking-tight">Import attempts</h1>
-      <p className="mt-2 mb-8 text-zinc-600 dark:text-zinc-400">
-        Imported attempts are labelled Self-reported.
-      </p>
-      <Suspense fallback={<p>Loading…</p>}>
-        <ImportSection />
-      </Suspense>
-    </main>
+    <PageShell title="Import attempts" intro="Imported attempts are labelled Self-reported.">
+      <ImportSection />
+    </PageShell>
   );
 }
 

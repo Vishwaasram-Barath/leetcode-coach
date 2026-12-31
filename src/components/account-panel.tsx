@@ -1,12 +1,9 @@
-import Link from "next/link";
 import { signInWithGitHub } from "@/app/auth/actions";
 import { NotSignedIn } from "@/components/not-signed-in";
 import { SignOutButton } from "@/components/sign-out-button";
+import { buttonStyle, errorStyle } from "@/components/styles";
 import { getSession } from "@/lib/supabase/server";
 import { getSupabaseSettings } from "@/lib/supabase/settings";
-
-const buttonStyle =
-  "cursor-pointer rounded-lg bg-foreground px-4 py-2 font-medium text-background";
 
 export async function AccountPanel({
   searchParams,
@@ -22,9 +19,13 @@ export async function AccountPanel({
   if (session.status === "unreachable") return <NotSignedIn status="unreachable" />;
   if (session.status === "signed-out") {
     return (
-      <form action={signInWithGitHub}>
+      <form action={signInWithGitHub} className="basis-full">
+        <p className="mb-5 max-w-xl text-lg text-muted">
+          An accepted answer doesn&apos;t show how much help you had. Log each attempt honestly, redo it
+          without notes, and see which problems you can really solve.
+        </p>
         {signInError && (
-          <p role="alert" className="mb-3 text-red-700 dark:text-red-400">
+          <p role="alert" className={`mb-3 ${errorStyle}`}>
             Sign-in didn&apos;t work. Please try again.
           </p>
         )}
@@ -33,37 +34,9 @@ export async function AccountPanel({
     );
   }
 
-  // Row Level Security means this only counts the signed-in user's attempts.
-  const { supabase, user } = session;
-  const { count, error } = await supabase
-    .from("attempts")
-    .select("id", { count: "exact", head: true });
-
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <p className="font-medium">Signed in as {user.email ?? "a GitHub user"}</p>
-        <p className="text-zinc-600 dark:text-zinc-400">
-          {error ? "Couldn't load your attempts." : `Attempts saved: ${count ?? 0}`}
-        </p>
-        <nav aria-label="Your pages" className="mt-2 flex flex-wrap gap-4">
-          <Link href="/today" className="underline">
-            Today&apos;s plan
-          </Link>
-          <Link href="/log" className="underline">
-            Log an attempt
-          </Link>
-          <Link href="/redo" className="underline">
-            Blind redo
-          </Link>
-          <Link href="/attempts" className="underline">
-            My attempts
-          </Link>
-          <Link href="/import" className="underline">
-            Import attempts
-          </Link>
-        </nav>
-      </div>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="text-sm text-muted">Signed in as {session.user.email ?? "a GitHub user"}</p>
       <SignOutButton />
     </div>
   );

@@ -1,27 +1,89 @@
 @import "tailwindcss";
 
+/* Every colour in the app is named here once, for light and for dark. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
   color-scheme: light dark; /* browser controls match the theme */
-}
+  --page: #f2f5f9;
+  --surface: #ffffff;
+  --raised: #e6ebf2;
+  --line: #ccd5e0;
+  --ink: #17202c;
+  --muted: #536071;
+  --action: #ffb84d;
+  --on-action: #211500;
+  --good: #17714a;
+  --bad: #b3261e;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Map tiles: from "had the code" to "proven". */
+  --code: #f5d0c7;
+  --on-code: #6b2417;
+  --solved: #cfe0f6;
+  --on-solved: #173a63;
+  --one-pass: #fbdc92;
+  --on-one-pass: #523700;
+  --proven: #17714a;
+  --on-proven: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #10161f;
+    --surface: #19222e;
+    --raised: #253141;
+    --line: #35445a;
+    --ink: #e9eef5;
+    --muted: #a3b1c2;
+    --good: #6fd6a7;
+    --bad: #ff9d8c;
+
+    --code: #6e3b33;
+    --on-code: #ffe0d8;
+    --solved: #30507a;
+    --on-solved: #e0ecfb;
+    --one-pass: #e0a93a;
+    --on-one-pass: #2b1c00;
+    --proven: #45c48c;
+    --on-proven: #04190f;
   }
 }
 
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-code: var(--code);
+  --color-on-code: var(--on-code);
+  --color-solved: var(--solved);
+  --color-on-solved: var(--on-solved);
+  --color-one-pass: var(--one-pass);
+  --color-on-one-pass: var(--on-one-pass);
+  --color-proven: var(--proven);
+  --color-on-proven: var(--on-proven);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+h1,
+h2 {
+  font-family: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }

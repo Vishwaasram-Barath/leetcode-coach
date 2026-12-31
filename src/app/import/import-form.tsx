@@ -4,6 +4,7 @@ import Papa from "papaparse";
 import { useState, useTransition, type ChangeEvent } from "react";
 import { useReady } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
+import { buttonStyle, fieldStyle } from "@/components/styles";
 import { isFutureDate } from "@/lib/dates";
 import { helpLevels } from "@/lib/help-level";
 import { importColumns, importSchema, type ImportRow } from "@/lib/import-row";
@@ -76,7 +77,7 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
         accept=".csv"
         onChange={chooseFile}
         disabled={isSaving || !ready}
-        className="mt-2 block w-full rounded-lg border border-zinc-300 p-3 dark:border-zinc-700"
+        className={fieldStyle}
       />
 
       <div className="mt-4">
@@ -86,10 +87,10 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
       {rows.length > 0 && (
         <>
           <h2 className="mt-8 text-xl font-semibold">Check each help level</h2>
-          <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-muted">
             Nothing is saved until you press the button at the bottom.
           </p>
-          <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="mt-4 divide-y divide-line">
             {rows.map((row, index) => (
               <li key={index} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -97,7 +98,7 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
                     <p className="font-medium">
                       {row.number}. {titles[Number(row.number)] ?? "Not in the app yet"}
                     </p>
-                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="text-sm text-muted">
                       {row.date} · {row.solved === "yes" ? "Solved" : "Not solved yet"}
                       {row.pattern_used && ` · ${row.pattern_used}`}
                     </p>
@@ -107,7 +108,7 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
                     value={row.help_level}
                     onChange={(event) => changeHelpLevel(index, event.target.value)}
                     disabled={isSaving}
-                    className="rounded-lg border border-zinc-300 bg-background p-2 dark:border-zinc-700"
+                    className="rounded-lg border border-line bg-page p-2"
                   >
                     <option value="">Not sure</option>
                     {helpLevels.map((label, level) => (
@@ -118,7 +119,7 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
                   </select>
                 </div>
                 {row.notes && (
-                  <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{row.notes}</p>
+                  <p className="mt-2 text-sm text-muted">{row.notes}</p>
                 )}
               </li>
             ))}
@@ -126,7 +127,7 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
           <button
             onClick={save}
             disabled={isSaving}
-            className="mt-4 cursor-pointer rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
+            className={`mt-4 ${buttonStyle}`}
           >
             {isSaving ? "Saving…" : `Save ${rows.length} attempts`}
           </button>
