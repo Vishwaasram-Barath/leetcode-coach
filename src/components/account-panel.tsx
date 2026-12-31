@@ -43,6 +43,9 @@ export async function AccountPanel({
           {error ? "Couldn't load your attempts." : `Attempts saved: ${count ?? 0}`}
         </p>
         <nav aria-label="Your pages" className="mt-2 flex flex-wrap gap-4">
+          <Link href="/today" className="underline">
+            Today&apos;s plan
+          </Link>
           <Link href="/log" className="underline">
             Log an attempt
           </Link>

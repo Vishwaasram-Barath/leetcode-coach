@@ -31,3 +31,9 @@
 - Source of the list: `.problemSiteData.json` in the public repository github.com/neetcode-gh/leetcode. It gave 150 entries.
 - Titles are copied from that source, which drops some punctuation (for example "N Queens").
 - The source has no expected pattern, so those were chosen by hand. Check any that look wrong.
+
+## Task 7
+- The plan has its own page, `/today`.
+- If rows of the table clash, the shorter wait wins: a Proven problem whose latest attempt needed help is due sooner.
+- A blind redo "I needed help" counts as not solved, so 2 days.
+- The new problem is the easiest untried one in the earliest topic that still has one.

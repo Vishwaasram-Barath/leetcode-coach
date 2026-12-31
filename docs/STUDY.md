@@ -98,3 +98,15 @@ A: `0002` has already run on the real database. Editing it would not run it agai
 
 **Q: What happens if a pattern name is misspelt?**
 A: The lookup returns nothing, the column refuses an empty value, and the whole insert fails. No half-filled list.
+
+## Task 7: today's plan
+
+- `src/lib/plan.ts`: the redo table, and how the new problem and redos are picked. `plan.test.ts` tests every row.
+- `src/app/today/page.tsx`: loads problems and attempts.
+- `src/app/today/plan-view.tsx`: builds the plan in the browser, which knows today's date.
+
+**Q: Why is the plan built in the browser?**
+A: The server's date may differ from yours. At 11pm in one country it is already tomorrow in another.
+
+**Q: Why keep the rules in `plan.ts` and not in the page?**
+A: Plain functions with no database or screen are easy to test with any date.

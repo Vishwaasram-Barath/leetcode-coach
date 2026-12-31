@@ -8,7 +8,7 @@ const pageSize = 1000; // the most rows Supabase returns at once
 // Loads all of the signed-in user's attempts, a page at a time, so that old
 // ones are never silently left out. Returns null if loading fails.
 export async function loadAttempts(supabase: Supabase) {
-  const all: (AttemptSummary & { help_level: number | null })[] = [];
+  const all: AttemptSummary[] = [];
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await supabase
       .from("attempts")

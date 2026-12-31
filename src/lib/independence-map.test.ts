@@ -14,6 +14,7 @@ const redo = (attempted_on: string, solved: boolean): AttemptSummary => ({
   solved,
   is_blind_redo: true,
   source: "tracked",
+  help_level: 0,
 });
 
 test("groups problems by topic, in teaching order", () => {

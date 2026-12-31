@@ -57,7 +57,7 @@ Replace the sample problems for signed-in users. Group problems by topic and sho
 Write `0003_neetcode_150.sql` with the problems not already in `0002`. Titles, numbers, difficulty, topic, link and expected pattern only. Check the list against a public source, not memory.
 **Done when:** the database tests show exactly 150 problems, with no duplicate links and no missing patterns.
 
-### [ ] 7. Today's plan
+### [x] 7. Today's plan
 Suggest one new problem and up to three redos, each with a one-line reason. Days until a redo is due, counted from the latest attempt:
 
 | Latest attempt | Redo after |

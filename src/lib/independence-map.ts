@@ -5,7 +5,7 @@ import {
   type RedoStatus,
 } from "./proven-history.ts";
 
-export type Problem = { number: number; title: string; topic: string };
+export type Problem = { number: number; title: string; topic: string; difficulty?: string };
 
 export type AttemptSummary = {
   problem_number: number;
@@ -14,6 +14,7 @@ export type AttemptSummary = {
   solved: boolean;
   is_blind_redo: boolean;
   source: string;
+  help_level: number | null;
 };
 
 export type MapEntry = {
