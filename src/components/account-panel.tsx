@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { signInWithGitHub, signOut } from "@/app/auth/actions";
+import { signInWithGitHub } from "@/app/auth/actions";
 import { NotSignedIn } from "@/components/not-signed-in";
+import { SignOutButton } from "@/components/sign-out-button";
 import { getSession } from "@/lib/supabase/server";
 import { getSupabaseSettings } from "@/lib/supabase/settings";
 
@@ -63,9 +64,7 @@ export async function AccountPanel({
           </Link>
         </nav>
       </div>
-      <form action={signOut}>
-        <button className={buttonStyle}>Sign out</button>
-      </form>
+      <SignOutButton />
     </div>
   );
 }

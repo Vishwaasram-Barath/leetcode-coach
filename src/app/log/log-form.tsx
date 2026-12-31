@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { moveDraft } from "@/lib/drafts";
 import { AttemptFields, type Pattern } from "@/components/attempt-fields";
-import { useNow, useReady, useTimer, useToday } from "@/components/browser-values";
+import { useDraft, useNow, useReady, useTimer, useToday } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
 import {
   buttonStyle,
@@ -25,15 +26,29 @@ export function LogForm({
   const now = useNow();
   const today = useToday();
   const ready = useReady();
-  const [typedMinutes, setTypedMinutes] = useState<string | null>(null);
-  const [typedDate, setTypedDate] = useState<string | null>(null);
+  const [problem, setProblem] = useState(initialProblem);
+  const [linked, setLinked] = useState(initialProblem);
+  // Following a link to another problem changes the choice.
+  if (linked !== initialProblem) {
+    setLinked(initialProblem);
+    setProblem(initialProblem);
+  }
+  const draft = useDraft(`log:${problem}`);
+  const [version, setVersion] = useState(0); // a new number empties the form
   const [result, setResult] = useState<SaveResult | null>(null);
   const [isSaving, startSaving] = useTransition();
 
   const elapsed = timer ? elapsedMs(timer, now || timer.startedAt) : 0;
   const running = timer !== null && timer.stoppedAt === null;
   // Typed minutes win. Otherwise the timer fills them in.
-  const minutes = typedMinutes ?? (timer ? String(toMinutes(elapsed)) : "");
+  const minutes = draft.values.minutes ?? (timer ? String(toMinutes(elapsed)) : "");
+
+  function choose(next: string) {
+    if (problem === "") moveDraft(localStorage, "log:", `log:${next}`);
+    setProblem(next);
+    // Put the problem in the address, so a refresh comes back to it.
+    window.history.replaceState(null, "", `/log?problem=${next}`);
+  }
 
   function save(event: FormEvent<HTMLFormElement>) {
     // Sending it ourselves means a rejected form keeps what you typed.
@@ -46,10 +61,9 @@ export function LogForm({
         const saved = await logAttempt(values);
         setResult(saved);
         if (saved.ok) {
-          form.reset();
+          draft.clear();
           reset();
-          setTypedMinutes(null);
-          setTypedDate(null);
+          setVersion((v) => v + 1);
         }
       } catch {
         setResult({ ok: false, message: "Couldn't reach the app. Please try again." });
@@ -58,16 +72,30 @@ export function LogForm({
   }
 
   return (
-    <form onSubmit={save} className="space-y-5">
+    <form
+      onSubmit={save}
+      // Every answer is copied into the draft as it is typed.
+      onChange={(event) => {
+        const { name, value } = event.target as unknown as HTMLInputElement;
+        if (name && name !== "problem") draft.set(name, value);
+      }}
+      className="space-y-5"
+    >
       <label className="block font-medium">
         Problem
-        <select name="problem" required defaultValue={initialProblem} className={fieldStyle}>
+        <select
+          name="problem"
+          required
+          value={problem}
+          onChange={(event) => choose(event.target.value)}
+          className={fieldStyle}
+        >
           <option value="" disabled>
             Choose a problem…
           </option>
-          {problems.map((problem) => (
-            <option key={problem.number} value={problem.number}>
-              {problem.number}. {problem.title}
+          {problems.map((p) => (
+            <option key={p.number} value={p.number}>
+              {p.number}. {p.title}
             </option>
           ))}
         </select>
@@ -87,7 +115,7 @@ export function LogForm({
             <button
               type="button"
               onClick={() => {
-                setTypedMinutes(null);
+                draft.set("minutes");
                 start();
               }}
               className={secondaryButtonStyle}
@@ -110,7 +138,7 @@ export function LogForm({
             max={9999}
             step={1}
             value={minutes}
-            onChange={(event) => setTypedMinutes(event.target.value)}
+            onChange={(event) => draft.set("minutes", event.target.value)}
             className={fieldStyle}
           />
         </label>
@@ -123,13 +151,16 @@ export function LogForm({
           type="date"
           required
           max={today}
-          value={typedDate ?? today}
-          onChange={(event) => setTypedDate(event.target.value)}
+          value={draft.values.date ?? today}
+          onChange={(event) => draft.set("date", event.target.value)}
           className={fieldStyle}
         />
       </label>
 
-      <AttemptFields patterns={patterns} />
+      {/* A new key rebuilds these fields from the draft. */}
+      <div key={`${problem}:${ready}:${version}`} className="space-y-5">
+        <AttemptFields patterns={patterns} values={draft.values} />
+      </div>
 
       <div>
         <FormMessage result={result} />

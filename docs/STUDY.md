@@ -143,3 +143,14 @@ A: The user's session may be fine. Telling them to sign in again is wrong and do
 
 **Q: Which errors count as "couldn't check"?**
 A: No network and server errors (500 and above). A rejected session means signed out.
+
+## Task 11: keep unsaved text
+
+- `src/lib/drafts.ts`: reads and writes drafts in `localStorage`, and clears everything at sign-out. `drafts.test.ts` tests it.
+- `src/components/sign-out-button.tsx`: clears this browser's drafts and timers, then signs out.
+
+**Q: Why `localStorage` and not the database?**
+A: A draft is unfinished and only matters on this computer. Saving it online would add a table and requests for little gain.
+
+**Q: Why clear it at sign-out?**
+A: `localStorage` belongs to the browser, not the account. The next person would otherwise see your text and timers.

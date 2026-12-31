@@ -1,17 +1,18 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { AttemptFields, type AttemptDefaults, type Pattern } from "@/components/attempt-fields";
+import { AttemptFields, type Pattern } from "@/components/attempt-fields";
 import { useReady } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
 import { buttonStyle, fieldStyle } from "@/components/styles";
+import { toFormValues } from "@/lib/attempt-form";
 import { updateAttempt, type ChangeResult } from "../actions";
 
 export function EditForm({
   attempt,
   patterns,
 }: {
-  attempt: AttemptDefaults & {
+  attempt: Parameters<typeof toFormValues>[0] & {
     id: number;
     problem_number: number;
     attempted_on: string;
@@ -55,7 +56,7 @@ export function EditForm({
           className={fieldStyle}
         />
       </label>
-      <AttemptFields patterns={patterns} defaults={attempt} />
+      <AttemptFields patterns={patterns} values={toFormValues(attempt)} />
       <div>
         <FormMessage result={result} />
         <button disabled={isSaving || !ready} className={buttonStyle}>

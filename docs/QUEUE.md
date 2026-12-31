@@ -86,7 +86,7 @@ Found by a second check of round 1. The same rules apply. `0003` and `0004` may 
 With Supabase down, signed-in users are told "Please sign in on the home page first". Tell "not signed in" apart from "couldn't check", on every page and in every server action.
 **Done when:** with a valid session and the stand-in database stopped, every page says it can't connect and to try again. Signed-out visitors still see the sign-in message. Tests cover both.
 
-### [ ] 11. Keep unsaved text after a refresh
+### [x] 11. Keep unsaved text after a refresh
 On `/log` and `/redo`, pasted code and other answers vanish on refresh, while the timer survives.
 **Done when:** a refresh keeps the draft, a successful save clears it, each problem has its own draft, and signing out clears every draft and timer in that browser. The sign-out part also fixes two accounts sharing timers.
 

@@ -30,3 +30,20 @@ export const attemptFormSchema = z
     code: form.code.trim() === "" ? null : form.code,
     notes: form.notes.trim() === "" ? null : form.notes.trim(),
   }));
+
+// The other direction: a saved attempt, as the text the edit form shows.
+export function toFormValues(attempt: {
+  solved: boolean;
+  help_level: number | null;
+  pattern_used_id: number | null;
+  code: string | null;
+  notes: string | null;
+}) {
+  return {
+    solved: attempt.solved ? "yes" : "no",
+    help_level: String(attempt.help_level ?? "unknown"),
+    pattern: String(attempt.pattern_used_id ?? ""),
+    code: attempt.code ?? "",
+    notes: attempt.notes ?? "",
+  };
+}

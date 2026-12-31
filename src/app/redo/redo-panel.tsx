@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useTransition } from "react";
-import { useNow, useTimer } from "@/components/browser-values";
+import { useDraft, useNow, useTimer } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
 import {
   buttonStyle,
@@ -14,8 +14,9 @@ import { finishRedo, type RedoResult } from "./actions";
 export function RedoPanel({ problem }: { problem: { number: number; url: string } }) {
   const { timer, start, reset } = useTimer(`redo-timer:${problem.number}`);
   const now = useNow();
-  const [code, setCode] = useState("");
-  const [notes, setNotes] = useState("");
+  const draft = useDraft(`redo:${problem.number}`);
+  const code = draft.values.code ?? "";
+  const notes = draft.values.notes ?? "";
   const [result, setResult] = useState<RedoResult | null>(null);
   const [isSaving, startSaving] = useTransition();
   // Runs once, when the link first appears. React's autoFocus skips links.
@@ -37,8 +38,7 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
         setResult(saved);
         if (saved.ok) {
           reset();
-          setCode("");
-          setNotes("");
+          draft.clear();
         }
       } catch {
         setResult({ ok: false, message: "Couldn't reach the app. Your timer is still running." });
@@ -81,7 +81,7 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
           maxLength={20000}
           spellCheck={false}
           value={code}
-          onChange={(event) => setCode(event.target.value)}
+          onChange={(event) => draft.set("code", event.target.value)}
           className={`${fieldStyle} font-mono text-sm`}
         />
       </label>
@@ -91,7 +91,7 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
           rows={3}
           maxLength={2000}
           value={notes}
-          onChange={(event) => setNotes(event.target.value)}
+          onChange={(event) => draft.set("notes", event.target.value)}
           className={fieldStyle}
         />
       </label>

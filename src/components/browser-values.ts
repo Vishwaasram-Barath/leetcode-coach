@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { draftKey, parseDraft, savedPrefix, setInDraft } from "@/lib/drafts";
 import { parseTimer, type TimerState } from "@/lib/timer";
 
 // Values only the browser knows: the clock, today's date and saved timers.
@@ -40,19 +41,25 @@ function subscribe(update: () => void) {
   };
 }
 
-// A timer kept in localStorage under this name, so it survives a refresh.
-export function useTimer(name: string) {
-  const key = `leetcode-coach:${name}`;
-  const saved = useSyncExternalStore(
+const changed = () => listeners.forEach((update) => update());
+
+function useStored(key: string) {
+  return useSyncExternalStore(
     subscribe,
     () => localStorage.getItem(key),
     () => null,
   );
+}
+
+// A timer kept in localStorage under this name, so it survives a refresh.
+export function useTimer(name: string) {
+  const key = `${savedPrefix}${name}`;
+  const saved = useStored(key);
 
   function save(timer: TimerState | null) {
     if (timer) localStorage.setItem(key, JSON.stringify(timer));
     else localStorage.removeItem(key);
-    listeners.forEach((update) => update());
+    changed();
   }
 
   const timer = parseTimer(saved);
@@ -70,4 +77,20 @@ const noChanges = () => () => {};
 // pressed earlier, the browser would send the form itself and lose the text.
 export function useReady() {
   return useSyncExternalStore(noChanges, () => true, () => false);
+}
+
+// Unsaved answers for one form, such as "log:1" or "redo:20".
+export function useDraft(name: string) {
+  const values = parseDraft(useStored(draftKey(name)));
+  return {
+    values,
+    set(field: string, value?: string) {
+      setInDraft(localStorage, name, field, value);
+      changed();
+    },
+    clear() {
+      localStorage.removeItem(draftKey(name));
+      changed();
+    },
+  };
 }

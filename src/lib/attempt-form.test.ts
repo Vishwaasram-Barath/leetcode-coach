@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attemptFormSchema } from "./attempt-form.ts";
+import { attemptFormSchema, toFormValues } from "./attempt-form.ts";
 import { addUser, createTestDatabase, queryAs } from "./db/test-database.ts";
 
 const good = {
@@ -85,4 +85,14 @@ test("the row saves as self-reported and reads back the same", async () => {
     `select ${columns.join(", ")}, attempted_on::text, source, is_blind_redo from attempts`,
   );
   assert.deepEqual(saved.rows, [{ ...row, source: "self-reported", is_blind_redo: false }]);
+});
+
+test("a saved attempt fills the edit form and reads back unchanged", () => {
+  const row = attemptFormSchema.parse({ ...good, help_level: "unknown", pattern: "" });
+  const again = attemptFormSchema.parse({
+    ...good,
+    ...toFormValues(row),
+    date: good.date,
+  });
+  assert.deepEqual(again, row);
 });

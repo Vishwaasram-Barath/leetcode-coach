@@ -32,7 +32,6 @@ async function LogSection({ searchParams }: Pick<PageProps<"/log">, "searchParam
   const known = problems.data.some((p) => String(p.number) === problem);
   return (
     <LogForm
-      key={known ? String(problem) : ""}
       problems={problems.data}
       patterns={patterns.data}
       initialProblem={known ? String(problem) : ""}

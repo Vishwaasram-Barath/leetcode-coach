@@ -61,3 +61,8 @@
 ## Task 10
 - A visitor with no session cookie counts as signed out even when Supabase is down, so they still see the sample.
 - The "can't say it is offline" limit listed under Task 9 is now fixed.
+
+## Task 11
+- On `/log`, each problem has a draft. Text typed before choosing a problem moves to the one you choose.
+- The chosen problem is put in the address, so a refresh returns to it. The log timer is still one per browser.
+- Drafts are cleared at sign-out only, not when a session expires by itself.
