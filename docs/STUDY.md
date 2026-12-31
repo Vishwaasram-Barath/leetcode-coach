@@ -110,3 +110,13 @@ A: The server's date may differ from yours. At 11pm in one country it is already
 
 **Q: Why keep the rules in `plan.ts` and not in the page?**
 A: Plain functions with no database or screen are easy to test with any date.
+
+## Task 8: automatic checks
+
+- `.github/workflows/checks.yml`: tells GitHub to run lint, tests and build on every push. It has not run yet, because nothing has been pushed.
+
+**Q: Why `npm ci` and not `npm install`?**
+A: `npm ci` installs exactly the versions in `package-lock.json`, so GitHub tests what you tested.
+
+**Q: How can the build pass without your Supabase keys?**
+A: No page contacts Supabase while building. The settings are only read when someone visits.

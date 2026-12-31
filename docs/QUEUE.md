@@ -70,7 +70,7 @@ Suggest one new problem and up to three redos, each with a one-line reason. Days
 Show the most overdue first. No "chance of solving" percentage.
 **Done when:** tests cover each row of the table, and the case where nothing is due.
 
-### [ ] 8. Automatic checks
+### [x] 8. Automatic checks
 Add a GitHub Actions file that runs lint, tests and build on every push.
 **Done when:** the same commands pass locally. It can't be proven on GitHub until the owner pushes, so say that.
 

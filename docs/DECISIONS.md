@@ -37,3 +37,6 @@
 - If rows of the table clash, the shorter wait wins: a Proven problem whose latest attempt needed help is due sooner.
 - A blind redo "I needed help" counts as not solved, so 2 days.
 - The new problem is the easiest untried one in the earliest topic that still has one.
+
+## Task 8
+- The checks use Node 24. They need no secrets.
