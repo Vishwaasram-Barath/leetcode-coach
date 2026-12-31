@@ -4,6 +4,7 @@ import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { ProblemPicker } from "@/components/problem-picker";
 import { errorStyle, mutedStyle } from "@/components/styles";
+import { loadTags } from "@/lib/load-mistakes";
 import { getSession } from "@/lib/supabase/server";
 import { RedoPanel } from "./redo-panel";
 
@@ -46,7 +47,7 @@ async function RedoSection({ searchParams }: Pick<PageProps<"/redo">, "searchPar
           Choose another problem
         </Link>
       </div>
-      <RedoPanel key={chosen.number} problem={chosen} />
+      <RedoPanel key={chosen.number} problem={chosen} mistakes={await loadTags(session.supabase)} />
     </div>
   );
 }

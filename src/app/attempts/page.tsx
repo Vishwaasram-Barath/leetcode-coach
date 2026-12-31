@@ -8,6 +8,7 @@ import { errorStyle, mutedStyle } from "@/components/styles";
 import { canEdit } from "@/lib/attempt-rules";
 import { helpLevels } from "@/lib/help-level";
 import { patternNote, usedOtherPattern } from "@/lib/pattern-check";
+import { loadLinks, loadTags } from "@/lib/load-mistakes";
 import { getSession } from "@/lib/supabase/server";
 import { DeleteButton } from "./delete-button";
 
@@ -46,6 +47,16 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
   ]);
   if (attempts.error || patterns.error) return loadError;
   const patternNames = new Map(patterns.data.map((p) => [p.id, p.name]));
+  // Tags are extra: if they can't be loaded, the list still shows.
+  const [mistakes, links] = await Promise.all([
+    loadTags(session.supabase),
+    loadLinks(session.supabase),
+  ]);
+  const tagNames = (attemptId: number) =>
+    (links ?? [])
+      .filter((l) => l.attempt_id === attemptId)
+      .map((l) => mistakes.tags?.find((t) => t.id === l.tag_id)?.name)
+      .join(", ");
 
   return (
     <div>
@@ -89,6 +100,7 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
                   )}
                 </p>
               )}
+              {tagNames(attempt.id) && <p className="text-sm">Mistakes: {tagNames(attempt.id)}</p>}
               {attempt.notes && <p className="text-sm break-words whitespace-pre-wrap">{attempt.notes}</p>}
               {attempt.code && (
                 <details>

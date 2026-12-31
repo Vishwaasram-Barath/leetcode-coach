@@ -174,3 +174,18 @@ A: Blank means "not sure". Flagging it would be a guess.
 
 **Q: Why show nothing on the blind redo page?**
 A: Naming the expected pattern there would give the answer away.
+
+## Task 14: repeated mistakes
+
+- `supabase/migrations/0005_mistakes.sql`: the tag list, the links to attempts, and their Row Level Security.
+- `src/lib/db/mistakes.test.ts`: checks another user can't touch your tags, and that deleting an attempt removes them.
+- `src/lib/mistakes.ts`: counts repeated mistakes. `mistakes.test.ts` tests it.
+- `src/lib/load-mistakes.ts`: loads and saves tags, and notices when `0005` hasn't been run.
+- `src/components/mistake-checkboxes.tsx`: the tick boxes.
+- `src/app/redo/mistake-prompt.tsx`: offers the boxes after a blind redo ends.
+
+**Q: Why a separate table for the links?**
+A: One attempt can have many mistakes and one mistake can happen in many attempts. That is "many to many", which needs a table in between.
+
+**Q: What does `on delete cascade` do?**
+A: Deleting an attempt also deletes its links, so none are left pointing at nothing.

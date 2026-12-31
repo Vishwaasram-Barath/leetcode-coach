@@ -4,6 +4,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import { AttemptFields, type Pattern } from "@/components/attempt-fields";
 import { useReady } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
+import { MistakeCheckboxes } from "@/components/mistake-checkboxes";
+import type { LoadedTags } from "@/lib/load-mistakes";
 import { buttonStyle, fieldStyle } from "@/components/styles";
 import { toFormValues } from "@/lib/attempt-form";
 import { updateAttempt, type ChangeResult } from "../actions";
@@ -11,6 +13,8 @@ import { updateAttempt, type ChangeResult } from "../actions";
 export function EditForm({
   attempt,
   patterns,
+  mistakes,
+  ticked,
 }: {
   attempt: Parameters<typeof toFormValues>[0] & {
     id: number;
@@ -19,6 +23,8 @@ export function EditForm({
     minutes: number | null;
   };
   patterns: Pattern[];
+  mistakes: LoadedTags;
+  ticked: string;
 }) {
   const [result, setResult] = useState<ChangeResult | null>(null);
   const [isSaving, startSaving] = useTransition();
@@ -26,11 +32,13 @@ export function EditForm({
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const data = new FormData(event.currentTarget);
+    const values = Object.fromEntries(data);
+    const ids = mistakes.tags ? data.getAll("mistake").map(Number) : null;
     setResult(null);
     startSaving(async () => {
       try {
-        setResult(await updateAttempt(attempt.id, values));
+        setResult(await updateAttempt(attempt.id, values, ids));
       } catch {
         setResult({ ok: false, message: "Couldn't reach the app. Please try again." });
       }
@@ -57,6 +65,7 @@ export function EditForm({
         />
       </label>
       <AttemptFields patterns={patterns} values={toFormValues(attempt)} />
+      <MistakeCheckboxes loaded={mistakes} selected={ticked} />
       <div>
         <FormMessage result={result} />
         <button disabled={isSaving || !ready} className={buttonStyle}>

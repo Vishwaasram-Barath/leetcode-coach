@@ -9,9 +9,17 @@ import {
   secondaryButtonStyle,
 } from "@/components/styles";
 import { elapsedMs, formatTime } from "@/lib/timer";
+import type { LoadedTags } from "@/lib/load-mistakes";
 import { finishRedo, type RedoResult } from "./actions";
+import { MistakePrompt } from "./mistake-prompt";
 
-export function RedoPanel({ problem }: { problem: { number: number; url: string } }) {
+export function RedoPanel({
+  problem,
+  mistakes,
+}: {
+  problem: { number: number; url: string };
+  mistakes: LoadedTags;
+}) {
   const { timer, start, reset } = useTimer(`redo-timer:${problem.number}`);
   const now = useNow();
   const draft = useDraft(`redo:${problem.number}`);
@@ -61,6 +69,9 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
         >
           Start blind redo
         </button>
+        {result?.attemptId && (
+          <MistakePrompt key={result.attemptId} attemptId={result.attemptId} loaded={mistakes} />
+        )}
       </div>
     );
   }

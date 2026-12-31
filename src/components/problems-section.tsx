@@ -2,8 +2,15 @@ import Link from "next/link";
 import { EvidenceBadge } from "@/components/evidence-badge";
 import { errorStyle, mutedStyle } from "@/components/styles";
 import type { Evidence } from "@/lib/evidence";
-import { buildMap, describeHistory, type MapEntry } from "@/lib/independence-map";
+import {
+  buildMap,
+  describeHistory,
+  type AttemptSummary,
+  type MapEntry,
+} from "@/lib/independence-map";
 import { loadAttempts } from "@/lib/load-attempts";
+import { loadLinks, loadTags, type LoadedTags } from "@/lib/load-mistakes";
+import { repeatedMistakes, type Link as MistakeLink } from "@/lib/mistakes";
 import { patternNote, problemsToRevisit } from "@/lib/pattern-check";
 import { redoStatusLabels } from "@/lib/proven-history";
 import { sampleProblems } from "@/lib/sample-problems";
@@ -16,10 +23,12 @@ export async function ProblemsSection() {
   // The box above already says it can't connect.
   if (session.status === "unreachable") return <p>Your map can&apos;t be loaded right now.</p>;
 
-  const [problems, patterns, attempts] = await Promise.all([
+  const [problems, patterns, attempts, mistakes, links] = await Promise.all([
     session.supabase.from("problems").select("number, title, topic, expected_pattern_id").order("number"),
     session.supabase.from("patterns").select("id, name"),
     loadAttempts(session.supabase),
+    loadTags(session.supabase),
+    loadLinks(session.supabase),
   ]);
 
   const heading = <h2 className="text-xl font-semibold">Your independence map</h2>;
@@ -62,6 +71,7 @@ export async function ProblemsSection() {
           </ul>
         </div>
       )}
+      <RepeatedMistakes mistakes={mistakes} links={links} attempts={attempts} />
       {heading}
       {attempts.length === 0 && (
         <p className={`mt-1 ${mutedStyle}`}>
@@ -85,6 +95,48 @@ export async function ProblemsSection() {
         </details>
       ))}
     </>
+  );
+}
+
+function RepeatedMistakes({
+  mistakes,
+  links,
+  attempts,
+}: {
+  mistakes: LoadedTags;
+  links: MistakeLink[] | null;
+  attempts: AttemptSummary[];
+}) {
+  const repeated = mistakes.tags && links ? repeatedMistakes(mistakes.tags, links, attempts) : [];
+  const problem = !mistakes.tags
+    ? mistakes.message
+    : !links && "Couldn't load your mistakes.";
+  if (!problem && repeated.length === 0) return null;
+  return (
+    <div className="mb-8">
+      <h2 className="text-xl font-semibold">Repeated mistakes</h2>
+      {problem && <p className={`mt-2 ${mutedStyle}`}>{problem}</p>}
+      <ul className="mt-2 space-y-3">
+        {repeated.map(({ tag, count, problems }) => (
+          <li key={tag.id}>
+            <p className="font-medium">
+              {tag.name} · {count} times
+            </p>
+            <p className={`text-sm ${mutedStyle}`}>
+              In{" "}
+              {problems.map((number, i) => (
+                <span key={number}>
+                  {i > 0 && ", "}
+                  <Link href={`/attempts?problem=${number}`} className="underline">
+                    problem {number}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

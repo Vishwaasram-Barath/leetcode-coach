@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NotSignedIn } from "@/components/not-signed-in";
 import { PageShell } from "@/components/page-shell";
 import { errorStyle } from "@/components/styles";
+import { loadTags } from "@/lib/load-mistakes";
 import { getSession } from "@/lib/supabase/server";
 import { LogForm } from "./log-form";
 
@@ -20,9 +21,10 @@ async function LogSection({ searchParams }: Pick<PageProps<"/log">, "searchParam
   const session = await getSession();
   if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
 
-  const [problems, patterns] = await Promise.all([
+  const [problems, patterns, mistakes] = await Promise.all([
     session.supabase.from("problems").select("number, title").order("number"),
     session.supabase.from("patterns").select("id, name").order("name"),
+    loadTags(session.supabase),
   ]);
   if (problems.error || patterns.error) {
     return <p role="alert" className={errorStyle}>Couldn&apos;t load the form. Please refresh.</p>;
@@ -34,6 +36,7 @@ async function LogSection({ searchParams }: Pick<PageProps<"/log">, "searchParam
     <LogForm
       problems={problems.data}
       patterns={patterns.data}
+      mistakes={mistakes}
       initialProblem={known ? String(problem) : ""}
     />
   );

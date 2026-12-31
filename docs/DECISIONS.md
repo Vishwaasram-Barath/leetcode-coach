@@ -76,3 +76,9 @@
 - A problem is on the home list if its latest solve with a pattern filled in used a different one. A later solve with no pattern changes nothing.
 - A blind redo records no pattern, so it takes a logged (or edited) attempt to clear a problem from the list.
 - The home list names the expected pattern. That is a hint if you redo the problem later.
+
+## Task 14
+- Twelve tags, fixed in `0005`. Adding one means a new migration.
+- A mistake is "repeated" when two or more attempts have it, even at the same problem.
+- Tags can be added to a blind redo only right after it ends, because tracked attempts can't be edited.
+- If saving the tags fails, the attempt is still saved and the message says so.

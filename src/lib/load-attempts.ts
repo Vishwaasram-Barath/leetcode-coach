@@ -10,7 +10,7 @@ export async function loadAttempts(supabase: SupabaseClient) {
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await supabase
       .from("attempts")
-      .select("problem_number, attempted_on, created_at, solved, help_level, is_blind_redo, source, pattern_used_id")
+      .select("id, problem_number, attempted_on, created_at, solved, help_level, is_blind_redo, source, pattern_used_id")
       .order("id")
       .range(from, from + pageSize - 1);
     if (error) return null;

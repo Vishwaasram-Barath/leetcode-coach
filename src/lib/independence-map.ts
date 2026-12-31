@@ -8,6 +8,7 @@ import {
 export type Problem = { number: number; title: string; topic: string; difficulty?: string };
 
 export type AttemptSummary = {
+  id?: number;
   problem_number: number;
   attempted_on: string;
   created_at: string;

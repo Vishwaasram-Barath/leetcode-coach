@@ -100,7 +100,7 @@ On `/log` and `/redo`, pasted code and other answers vanish on refresh, while th
 When a solved attempt used a different pattern from the expected one, say so kindly on `/attempts`, for example "This works. It used Sorting; this problem is meant to teach Hash map." Add a short list of these problems on the home page.
 **Done when:** a blank pattern is never flagged, a later solve with the expected pattern removes the problem from the home list, and nothing about patterns appears on `/redo` or for untried problems.
 
-### [ ] 14. Repeated mistakes
+### [x] 14. Repeated mistakes
 A fixed list of mistake tags, chosen by hand when logging or editing, and after a blind redo has ended. No AI. Start with about 12 common Python and logic mistakes, such as "Used the result of an in-place method" and "Return inside the loop". Show the ones made two or more times, most frequent first, with the problems they happened in.
 New tables `mistake_tags` (shared, read-only) and `attempt_mistakes` (links tags to attempts), in `0005_mistakes.sql`.
 **Done when:** database tests prove you can't read, add or remove tags on another user's attempt, deleting an attempt removes its links, and the app shows a clear message, not a crash, if `0005` hasn't been run yet.

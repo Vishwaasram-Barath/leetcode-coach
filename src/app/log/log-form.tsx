@@ -5,6 +5,8 @@ import { moveDraft } from "@/lib/drafts";
 import { AttemptFields, type Pattern } from "@/components/attempt-fields";
 import { useDraft, useNow, useReady, useTimer, useToday } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
+import { MistakeCheckboxes } from "@/components/mistake-checkboxes";
+import type { LoadedTags } from "@/lib/load-mistakes";
 import {
   buttonStyle,
   fieldStyle,
@@ -16,10 +18,12 @@ import { logAttempt, type SaveResult } from "./actions";
 export function LogForm({
   problems,
   patterns,
+  mistakes,
   initialProblem,
 }: {
   problems: { number: number; title: string }[];
   patterns: Pattern[];
+  mistakes: LoadedTags;
   initialProblem: string;
 }) {
   const { timer, start, stop, reset } = useTimer("log-timer");
@@ -54,11 +58,13 @@ export function LogForm({
     // Sending it ourselves means a rejected form keeps what you typed.
     event.preventDefault();
     const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
+    const data = new FormData(form);
+    const values = Object.fromEntries(data);
+    const ticked = data.getAll("mistake").map(Number);
     setResult(null);
     startSaving(async () => {
       try {
-        const saved = await logAttempt(values);
+        const saved = await logAttempt(values, ticked);
         setResult(saved);
         if (saved.ok) {
           draft.clear();
@@ -77,7 +83,10 @@ export function LogForm({
       // Every answer is copied into the draft as it is typed.
       onChange={(event) => {
         const { name, value } = event.target as unknown as HTMLInputElement;
-        if (name && name !== "problem") draft.set(name, value);
+        if (name === "mistake") {
+          const ticked = new FormData(event.currentTarget).getAll("mistake");
+          draft.set("mistakes", ticked.join(","));
+        } else if (name && name !== "problem") draft.set(name, value);
       }}
       className="space-y-5"
     >
@@ -160,6 +169,7 @@ export function LogForm({
       {/* A new key rebuilds these fields from the draft. */}
       <div key={`${problem}:${ready}:${version}`} className="space-y-5">
         <AttemptFields patterns={patterns} values={draft.values} />
+        <MistakeCheckboxes loaded={mistakes} selected={draft.values.mistakes} />
       </div>
 
       <div>
