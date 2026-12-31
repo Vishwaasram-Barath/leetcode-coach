@@ -66,3 +66,8 @@
 - On `/log`, each problem has a draft. Text typed before choosing a problem moves to the one you choose.
 - The chosen problem is put in the address, so a refresh returns to it. The log timer is still one per browser.
 - Drafts are cleared at sign-out only, not when a session expires by itself.
+
+## Task 12
+- "Never solved" means no attempt of any kind is marked solved.
+- It keeps the same due dates as other problems, so it appears after 2 days.
+- The plan's "Redo" heading is now "Go back to", because it also holds problems to finish.

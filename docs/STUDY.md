@@ -154,3 +154,13 @@ A: A draft is unfinished and only matters on this computer. Saving it online wou
 
 **Q: Why clear it at sign-out?**
 A: `localStorage` belongs to the browser, not the account. The next person would otherwise see your text and timers.
+
+## Task 12: better choices in today's plan
+
+- No new files. `src/lib/plan.ts` now prefers a topic you've started, and marks never-solved problems "Finish this one".
+
+**Q: Which topic does the new problem come from?**
+A: One you've started but not finished. With several, the one with your latest attempt. Otherwise the earliest untouched one.
+
+**Q: Why no blind redo for a problem you never solved?**
+A: A redo tests whether you can do it again. There is no "again" before the first solve.

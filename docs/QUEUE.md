@@ -90,7 +90,7 @@ With Supabase down, signed-in users are told "Please sign in on the home page fi
 On `/log` and `/redo`, pasted code and other answers vanish on refresh, while the timer survives.
 **Done when:** a refresh keeps the draft, a successful save clears it, each problem has its own draft, and signing out clears every draft and timer in that browser. The sign-out part also fixes two accounts sharing timers.
 
-### [ ] 12. Better choices in Today's plan
+### [x] 12. Better choices in Today's plan
 - The new problem should come from a topic already started but not finished, before opening a new topic. Someone halfway through Stack is now sent to Sliding Window. If several topics are started, use the one with the latest attempt.
 - A problem never solved in any attempt should link to `/log` and say "Finish this one". A blind redo makes no sense before the first solve.
 

@@ -83,3 +83,32 @@ test("nothing due, and nothing left that is new", () => {
   const attempts = problems.map((p) => attempt({ problem_number: p.number }));
   assert.deepEqual(buildPlan(problems, attempts, "2027-01-02"), { newProblem: null, redos: [] });
 });
+
+const next = (attempts: AttemptSummary[]) =>
+  buildPlan(problems, attempts, "2027-01-10").newProblem?.problem.number;
+
+test("a started topic comes before a new one", () => {
+  // Halfway through Stack, with Arrays & Hashing not started at all.
+  assert.equal(next([attempt({ problem_number: 20 })]), 155);
+});
+
+test("with several started topics, the latest attempt decides", () => {
+  const arrays = attempt({ problem_number: 1, attempted_on: "2027-01-03" });
+  const stack = attempt({ problem_number: 20, attempted_on: "2027-01-05" });
+  assert.equal(next([arrays, stack]), 155);
+  assert.equal(next([{ ...arrays, attempted_on: "2027-01-08" }, stack]), 217);
+});
+
+test("a finished topic is left behind, and nothing started means the first", () => {
+  const stackDone = [20, 155].map((n) => attempt({ problem_number: n }));
+  assert.equal(next(stackDone), 1);
+  assert.equal(next([]), 1);
+});
+
+test("a problem never solved says to finish it, not to redo it blind", () => {
+  const redos = (attempts: AttemptSummary[]) => buildPlan(problems, attempts, "2027-01-10").redos;
+  const failed = attempt({ solved: false, attempted_on: "2027-01-02" });
+  assert.equal(redos([failed])[0].finish, true);
+  // Solved once before, so a blind redo makes sense.
+  assert.equal(redos([attempt(), failed])[0].finish, false);
+});

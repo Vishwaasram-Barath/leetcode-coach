@@ -1,4 +1,11 @@
-import { buildMap, formatDay, type AttemptSummary, type MapEntry, type Problem } from "./independence-map.ts";
+import {
+  buildMap,
+  formatDay,
+  newestFirst,
+  type AttemptSummary,
+  type MapEntry,
+  type Problem,
+} from "./independence-map.ts";
 
 // Today's plan: one new problem and up to three redos.
 
@@ -28,6 +35,7 @@ const difficultyOrder = ["Easy", "Medium", "Hard"];
 export function buildPlan(problems: Problem[], attempts: AttemptSummary[], today: string) {
   const topics = buildMap(problems, attempts);
   const thisYear = Number(today.slice(0, 4));
+  const solvedOnce = new Set(attempts.filter((a) => a.solved).map((a) => a.problem_number));
 
   const redos = topics
     .flatMap((t) => t.entries)
@@ -40,19 +48,32 @@ export function buildPlan(problems: Problem[], attempts: AttemptSummary[], today
       const when =
         overdue === 0 ? "Due today." : `${overdue} ${overdue === 1 ? "day" : "days"} overdue.`;
       const reason = `${whatHappened(entry, latest)} on ${formatDay(latest.attempted_on, thisYear)}. ${when}`;
-      return [{ problem: entry.problem, overdue, reason }];
+      // Never solved: there is nothing to redo blind yet, so finish it first.
+      const finish = !solvedOnce.has(entry.problem.number);
+      return [{ problem: entry.problem, overdue, reason, finish }];
     })
     .sort((a, b) => b.overdue - a.overdue || a.problem.number - b.problem.number)
     .slice(0, 3);
 
-  // The easiest untried problem in the earliest topic that still has one.
-  const untried = topics
-    .map((t) => t.entries.filter((e) => e.attemptCount === 0).map((e) => e.problem))
-    .find((list) => list.length > 0);
+  // Stay in a topic you've started until it is finished. With several started,
+  // take the one you worked on last. Otherwise open the earliest new one.
+  const open = topics.filter((t) => t.entries.some((e) => e.attemptCount === 0));
+  const lastAttempt = (t: (typeof open)[number]) =>
+    t.entries.flatMap((e) => (e.latest ? [e.latest] : [])).sort(newestFirst)[0];
+  const started = open
+    .filter((t) => lastAttempt(t))
+    .sort((a, b) => newestFirst(lastAttempt(a), lastAttempt(b)))[0];
+  const topic = started ?? open[0];
+
+  // Within the topic, the easiest untried problem.
   const rank = (p: Problem) => difficultyOrder.indexOf(p.difficulty ?? "");
-  const next = untried?.sort((a, b) => rank(a) - rank(b) || a.number - b.number)[0];
+  const next = topic?.entries
+    .filter((e) => e.attemptCount === 0)
+    .map((e) => e.problem)
+    .sort((a, b) => rank(a) - rank(b) || a.number - b.number)[0];
+  const why = started ? `you've started ${next?.topic}` : `next in ${next?.topic}`;
   const newProblem = next
-    ? { problem: next, reason: `${next.difficulty}, next in ${next.topic}. You haven't tried it.` }
+    ? { problem: next, reason: `${next.difficulty}, ${why}. You haven't tried it.` }
     : null;
 
   return { newProblem, redos };

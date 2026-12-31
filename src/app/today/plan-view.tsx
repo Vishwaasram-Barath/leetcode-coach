@@ -21,17 +21,23 @@ export function PlanView({
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-semibold">Redo</h2>
+        <h2 className="text-xl font-semibold">Go back to</h2>
         {redos.length === 0 ? (
           <p className="mt-2">Nothing is due today.</p>
         ) : (
           <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
-            {redos.map(({ problem, reason }) => (
+            {redos.map(({ problem, reason, finish }) => (
               <li key={problem.number} className="py-3">
-                <Link href={`/redo?problem=${problem.number}`} className="font-medium underline">
+                <Link
+                  href={`/${finish ? "log" : "redo"}?problem=${problem.number}`}
+                  className="font-medium underline"
+                >
                   {problem.number}. {problem.title}
                 </Link>
-                <p className={`text-sm ${mutedStyle}`}>{reason}</p>
+                <p className={`text-sm ${mutedStyle}`}>
+                  {finish && <strong className="font-medium text-foreground">Finish this one. </strong>}
+                  {reason}
+                </p>
               </li>
             ))}
           </ul>
