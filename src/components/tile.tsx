@@ -2,11 +2,11 @@ import Link from "next/link";
 import { tileLabels, type TileState } from "@/lib/map-tile";
 
 export const tileColours: Record<TileState, string> = {
-  proven: "bg-proven text-on-proven",
-  "one-pass": "bg-one-pass text-on-one-pass",
+  proven: "bg-action text-on-action",
+  "one-pass": "border-2 border-one-pass text-ink",
   solved: "bg-solved text-on-solved",
   code: "bg-code text-on-code",
-  unsolved: "border-2 border-bad text-ink",
+  unsolved: "border-2 border-dashed border-ink text-ink",
   untried: "border border-line text-muted",
 };
 

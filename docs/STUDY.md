@@ -213,7 +213,7 @@ A: It asks Next.js to fetch and draw that page again, so a passing fault clears 
 - `src/lib/map-tile.ts`: decides what a tile says, from "Not tried" to "Proven".
 
 **Q: Why name colours by their job, not by their shade?**
-A: Dark mode and later changes only need an edit in one file. "Surface" can be white in light mode and navy in dark mode.
+A: Dark mode and later changes only need an edit in one file. "Surface" can be white in light mode and near-black in dark mode.
 
 **Q: Is colour the only way to tell tiles apart?**
 A: No. Each tile has a name for screen readers and on hover, and there is a list by name under the map.

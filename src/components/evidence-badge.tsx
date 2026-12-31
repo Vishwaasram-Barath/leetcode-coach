@@ -3,7 +3,7 @@ import { evidenceInfo, type Evidence } from "@/lib/evidence";
 const colours: Record<Evidence, string> = {
   "self-reported": "bg-raised text-ink",
   tracked: "bg-ink text-page",
-  proven: "bg-proven text-on-proven",
+  proven: "bg-action text-on-action",
 };
 
 export function EvidenceBadge({ evidence }: { evidence: Evidence }) {

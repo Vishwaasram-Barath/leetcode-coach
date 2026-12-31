@@ -89,6 +89,7 @@
 ## Redesign
 
 - The owner found the first design too plain. The home page now leads with one next step, then the map.
-- Map tiles show how a problem went. Labels (Self-reported, Tracked, Proven) show how sure we are. They answer different questions, so only Proven shares a colour.
+- Map tiles show how a problem went. Labels (Self-reported, Tracked, Proven) show how sure we are. They answer different questions, so only Proven looks the same in both.
 - "Try the intended pattern" starts closed on the home page, because a pattern's name is a hint for a blind redo.
 - The app tells Dark Reader to leave it alone, because it has its own dark colours.
+- Colours changed at the owner's request: black, greys and one yellow. Yellow is kept for the next step, main buttons and problems passed alone. Red appears only in error messages.

@@ -1,49 +1,42 @@
 @import "tailwindcss";
 
-/* Every colour in the app is named here once, for light and for dark. */
+/* Every colour in the app is named here once, for light and for dark.
+   Only greys and one yellow. Yellow means "do this next" or "passed alone". */
 :root {
   color-scheme: light dark; /* browser controls match the theme */
-  --page: #f2f5f9;
+  --page: #f5f5f5;
   --surface: #ffffff;
-  --raised: #e6ebf2;
-  --line: #ccd5e0;
-  --ink: #17202c;
-  --muted: #536071;
+  --raised: #e8e8e8;
+  --line: #d0d0d0;
+  --ink: #111111;
+  --muted: #5c5c5c;
   --action: #ffb84d;
-  --on-action: #211500;
-  --good: #17714a;
-  --bad: #b3261e;
+  --on-action: #111111;
+  --bad: #b3261e; /* error messages only */
 
-  /* Map tiles: from "had the code" to "proven". */
-  --code: #f5d0c7;
-  --on-code: #6b2417;
-  --solved: #cfe0f6;
-  --on-solved: #173a63;
-  --one-pass: #fbdc92;
-  --on-one-pass: #523700;
-  --proven: #17714a;
-  --on-proven: #ffffff;
+  /* Map tiles: the more you did alone, the stronger the tile. */
+  --code: #e0e0e0;
+  --on-code: #444444;
+  --solved: #8c8c8c;
+  --on-solved: #000000;
+  --one-pass: #b36b00;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #10161f;
-    --surface: #19222e;
-    --raised: #253141;
-    --line: #35445a;
-    --ink: #e9eef5;
-    --muted: #a3b1c2;
-    --good: #6fd6a7;
-    --bad: #ff9d8c;
+    --page: #000000;
+    --surface: #0b0b0b;
+    --raised: #1f1f1f;
+    --line: #2e2e2e;
+    --ink: #f2f2f2;
+    --muted: #a0a0a0;
+    --bad: #ff8a7a;
 
-    --code: #6e3b33;
-    --on-code: #ffe0d8;
-    --solved: #30507a;
-    --on-solved: #e0ecfb;
-    --one-pass: #e0a93a;
-    --on-one-pass: #2b1c00;
-    --proven: #45c48c;
-    --on-proven: #04190f;
+    --code: #2b2b2b;
+    --on-code: #c4c4c4;
+    --solved: #8a8a8a;
+    --on-solved: #000000;
+    --one-pass: #ffb84d;
   }
 }
 
@@ -56,16 +49,12 @@
   --color-muted: var(--muted);
   --color-action: var(--action);
   --color-on-action: var(--on-action);
-  --color-good: var(--good);
   --color-bad: var(--bad);
   --color-code: var(--code);
   --color-on-code: var(--on-code);
   --color-solved: var(--solved);
   --color-on-solved: var(--on-solved);
   --color-one-pass: var(--one-pass);
-  --color-on-one-pass: var(--on-one-pass);
-  --color-proven: var(--proven);
-  --color-on-proven: var(--on-proven);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-bricolage);

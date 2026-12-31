@@ -20,9 +20,9 @@ export function SiteHeader() {
         <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-lg font-bold">
           {/* Three small tiles: the map, in miniature. */}
           <span aria-hidden className="flex gap-0.5">
+            <span className="h-4 w-2 rounded-sm bg-code" />
             <span className="h-4 w-2 rounded-sm bg-solved" />
-            <span className="h-4 w-2 rounded-sm bg-one-pass" />
-            <span className="h-4 w-2 rounded-sm bg-proven" />
+            <span className="h-4 w-2 rounded-sm bg-action" />
           </span>
           LeetCode Coach
         </Link>
