@@ -1,12 +1,12 @@
 # Morning note
 
-All 10 tasks (0 to 9) are done. Lint, 63 tests and build pass. Nothing was pushed or deployed.
+All tasks (0 to 15) are done. Lint, 87 tests and build pass. Nothing was pushed or deployed.
 
 ## What works
 - Log an attempt (`/log`), blind redo (`/redo`), today's plan (`/today`).
-- Your attempts for a problem, with edit and delete (`/attempts`).
-- Independence map with Proven history on the home page. CSV import as before.
-- All 150 problems, once you run the SQL below.
+- Your attempts for a problem, with edit and delete (`/attempts`). CSV import.
+- Home: independence map, "Try the intended pattern" and "Repeated mistakes".
+- Unsaved text survives a refresh. A clear message when the database can't be reached.
 
 ## Blocked
 Nothing is blocked. Not proven yet:
@@ -14,20 +14,24 @@ Nothing is blocked. Not proven yet:
 - GitHub Actions has not run, because nothing is pushed.
 - Not tried on a real phone, screen reader or slow network.
 
-## SQL you must run
-In Supabase's SQL Editor, in this order. `0001` and `0002` are already done.
-1. `supabase/migrations/0003_neetcode_150.sql` (the other 131 problems)
-2. `supabase/migrations/0004_edit_rules.sql` (only self-reported attempts can be edited)
+## SQL files, in this order
+Run in Supabase's SQL Editor. Run each file once; skip any you have already run.
+1. `0001_first_tables.sql` (already done)
+2. `0002_first_problems.sql` (already done)
+3. `0003_neetcode_150.sql` (the other 131 problems)
+4. `0004_edit_rules.sql` (only self-reported attempts can be edited)
+5. `0005_mistakes.sql` (mistake tags)
+
+All are in `supabase/migrations/`.
 
 ## Five things to try
 Start the app with `npm run dev`, open http://localhost:3000 and sign in.
-1. Home: check your imported attempts appear on the map.
-2. `/today`: see whether the three redos make sense to you.
-3. `/log`: start the timer, refresh, check it kept counting, then save.
-4. `/redo`: pick a problem and solve it for real. Press the honest button.
-5. `/attempts`: edit one self-reported attempt. The blind redo should have no Edit link.
+1. `/today`: check the suggested problem is in a topic you have started.
+2. `/log`: paste some code, refresh, check it is still there, then save.
+3. Tick a mistake on two attempts and look at the home page.
+4. `/redo`: solve one for real, press the honest button, then tick any mistakes.
+5. Turn your Wi-Fi off and open `/today`: it should say it can't connect.
 
 ## Worth a look
-- `docs/DECISIONS.md`: choices I made for you, and known limits.
-- The expected pattern for each new problem was my choice. Check any that look wrong.
+- `docs/DECISIONS.md`: choices made for you, and known limits.
 - `docs/STUDY.md`: interview questions for each task.

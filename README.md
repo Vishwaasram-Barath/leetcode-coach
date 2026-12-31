@@ -10,7 +10,10 @@ Status: early work in progress. It runs on your computer and is not online yet.
 - Log an attempt with a timer, or import past attempts from a CSV file.
 - Blind redo: solve a problem again with your old notes and code hidden.
 - Independence map: each problem is Not yet, One solo pass, or Proven, with its history.
-- Today's plan: one new problem and up to three redos.
+- Today's plan: one new problem and up to three problems to go back to.
+- Pattern check: says when your solution used a different pattern from the intended one.
+- Repeated mistakes: tick what went wrong, and see what keeps coming back.
+- Unsaved text survives a refresh and is cleared when you sign out.
 
 ## What the labels mean
 
@@ -30,6 +33,7 @@ Proven is a record of what you said happened, not an exam result.
 - Deleting a failed blind redo removes it from the history.
 - The database stops you editing tracked attempts, but someone using their own sign-in token
   could add a false one to their own account. It can't affect anyone else's.
+- Mistake tags and patterns are whatever you chose. The app doesn't read your code.
 - Two days apart is a small gap. Proven does not mean remembered for good.
 
 ## Run it

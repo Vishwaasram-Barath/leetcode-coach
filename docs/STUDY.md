@@ -189,3 +189,13 @@ A: One attempt can have many mistakes and one mistake can happen in many attempt
 
 **Q: What does `on delete cascade` do?**
 A: Deleting an attempt also deletes its links, so none are left pointing at nothing.
+
+## Task 15: error page and recheck
+
+- No new files. `src/app/error.tsx` was tested with a temporary failure, then every page was checked again.
+
+**Q: When do you see `error.tsx` rather than a page's own message?**
+A: When something unexpected is thrown. Problems the code expects, such as a failed load, show their own message.
+
+**Q: What does "Try again" do?**
+A: It asks Next.js to fetch and draw that page again, so a passing fault clears without reloading the whole site.

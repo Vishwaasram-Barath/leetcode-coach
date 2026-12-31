@@ -105,7 +105,7 @@ A fixed list of mistake tags, chosen by hand when logging or editing, and after 
 New tables `mistake_tags` (shared, read-only) and `attempt_mistakes` (links tags to attempts), in `0005_mistakes.sql`.
 **Done when:** database tests prove you can't read, add or remove tags on another user's attempt, deleting an attempt removes its links, and the app shows a clear message, not a crash, if `0005` hasn't been run yet.
 
-### [ ] 15. Trigger the error page, then recheck everything
+### [x] 15. Trigger the error page, then recheck everything
 Make a page fail on purpose in a temporary change, confirm `error.tsx` appears and its button works, then remove the change. Recheck every page at desktop and phone width, signed in and signed out.
 **Done when:** each result is shown in the chat, and `docs/STUDY.md`, `README.md` and `docs/MORNING.md` match the final app.
 
