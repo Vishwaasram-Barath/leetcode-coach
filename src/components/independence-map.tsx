@@ -26,6 +26,9 @@ export function IndependenceMap({ topics, thisYear }: { topics: Topic[]; thisYea
           {provenCount(all)} of {all.length} Proven
         </p>
       </div>
+      <p className={`mt-1 ${mutedStyle}`}>
+        The NeetCode 150: a well-known list of LeetCode interview problems, grouped by topic.
+      </p>
 
       {/* The bar repeats the counts below it, so screen readers skip it. */}
       <div aria-hidden className="mt-4 flex h-4 gap-0.5 overflow-hidden rounded-md">

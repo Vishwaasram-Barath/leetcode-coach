@@ -6,10 +6,12 @@ import { AttemptFields, type Pattern } from "@/components/attempt-fields";
 import { useDraft, useNow, useReady, useTimer, useToday } from "@/components/browser-values";
 import { FormMessage } from "@/components/form-message";
 import { MistakeCheckboxes } from "@/components/mistake-checkboxes";
+import { ProblemOptions, type ProblemChoice } from "@/components/problem-options";
 import type { LoadedTags } from "@/lib/load-mistakes";
 import {
   buttonStyle,
   fieldStyle,
+  linkStyle,
   secondaryButtonStyle,
 } from "@/components/styles";
 import { elapsedMs, formatTime, toMinutes } from "@/lib/timer";
@@ -21,7 +23,7 @@ export function LogForm({
   mistakes,
   initialProblem,
 }: {
-  problems: { number: number; title: string }[];
+  problems: (ProblemChoice & { url: string })[];
   patterns: Pattern[];
   mistakes: LoadedTags;
   initialProblem: string;
@@ -43,6 +45,7 @@ export function LogForm({
   const [isSaving, startSaving] = useTransition();
 
   const elapsed = timer ? elapsedMs(timer, now || timer.startedAt) : 0;
+  const url = problems.find((p) => String(p.number) === problem)?.url;
   const running = timer !== null && timer.stoppedAt === null;
   // Typed minutes win. Otherwise the timer fills them in.
   const minutes = draft.values.minutes ?? (timer ? String(toMinutes(elapsed)) : "");
@@ -102,13 +105,14 @@ export function LogForm({
           <option value="" disabled>
             Choose a problem…
           </option>
-          {problems.map((p) => (
-            <option key={p.number} value={p.number}>
-              {p.number}. {p.title}
-            </option>
-          ))}
+          <ProblemOptions problems={problems} />
         </select>
       </label>
+      {url && (
+        <a href={url} target="_blank" rel="noreferrer" className={`inline-block ${linkStyle}`}>
+          Open on LeetCode (new tab)
+        </a>
+      )}
 
       <fieldset className="rounded-lg border border-line p-4">
         <legend className="px-1 font-medium">Time</legend>

@@ -9,6 +9,7 @@ const pages = [
   { href: "/redo", label: "Blind redo" },
   { href: "/attempts", label: "Attempts" },
   { href: "/import", label: "Import" },
+  { href: "/guide", label: "Guide" },
 ];
 
 // The menu at the top of every page. The current page is highlighted.
@@ -34,7 +35,7 @@ export function SiteHeader() {
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className={`flex min-h-11 shrink-0 items-center rounded-lg px-2.5 text-sm font-medium sm:px-3 ${
+                className={`flex min-h-11 shrink-0 items-center rounded-lg px-1.5 text-sm font-medium sm:px-3 ${
                   current ? "bg-raised text-ink" : "text-muted hover:text-ink"
                 }`}
               >

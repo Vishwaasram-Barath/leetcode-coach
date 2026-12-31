@@ -30,7 +30,7 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
 
   const problems = await session.supabase
     .from("problems")
-    .select("number, title, expected_pattern_id")
+    .select("number, title, topic, url, expected_pattern_id")
     .order("number");
   if (problems.error) return loadError;
   const chosen = problems.data.find((p) => String(p.number) === problem);
@@ -67,6 +67,9 @@ async function AttemptList({ searchParams }: Pick<PageProps<"/attempts">, "searc
         <Link href="/attempts" className={linkStyle}>
           Choose another problem
         </Link>
+        <a href={chosen.url} target="_blank" rel="noreferrer" className={linkStyle}>
+          Open on LeetCode (new tab)
+        </a>
         <Link href={`/log?problem=${chosen.number}`} className={linkStyle}>
           Log an attempt
         </Link>

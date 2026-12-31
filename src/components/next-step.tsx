@@ -39,7 +39,7 @@ export function NextStep({
               href={`/${redo ? "redo" : "log"}?problem=${step.problem.number}`}
               className="inline-flex min-h-11 items-center rounded-xl bg-on-action px-5 font-semibold text-white hover:bg-on-action/85"
             >
-              {redo ? "Go to blind redo" : "Log an attempt"}
+              {redo ? "Go to blind redo" : plan.unfinished ? "Log an attempt" : "Start this problem"}
             </Link>
             <Link href="/today" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
               See today&apos;s plan

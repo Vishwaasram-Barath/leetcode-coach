@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { signInWithGitHub } from "@/app/auth/actions";
 import { NotSignedIn } from "@/components/not-signed-in";
 import { SignOutButton } from "@/components/sign-out-button";
-import { buttonStyle, errorStyle } from "@/components/styles";
+import { buttonStyle, errorStyle, linkStyle } from "@/components/styles";
 import { getSession } from "@/lib/supabase/server";
 import { getSupabaseSettings } from "@/lib/supabase/settings";
 
@@ -21,15 +22,20 @@ export async function AccountPanel({
     return (
       <form action={signInWithGitHub} className="basis-full">
         <p className="mb-5 max-w-xl text-lg text-muted">
-          An accepted answer doesn&apos;t show how much help you had. Log each attempt honestly, redo it
-          without notes, and see which problems you can really solve.
+          An accepted answer doesn&apos;t show how much help you had. Work through the NeetCode 150, redo
+          problems without notes, and see which ones you can really solve.
         </p>
         {signInError && (
           <p role="alert" className={`mb-3 ${errorStyle}`}>
             Sign-in didn&apos;t work. Please try again.
           </p>
         )}
-        <button className={buttonStyle}>Sign in with GitHub</button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <button className={buttonStyle}>Sign in with GitHub</button>
+          <Link href="/guide" className={linkStyle}>
+            How it works
+          </Link>
+        </div>
       </form>
     );
   }

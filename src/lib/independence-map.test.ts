@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildMap, describeHistory, type AttemptSummary } from "./independence-map.ts";
+import {
+  buildMap,
+  describeHistory,
+  type AttemptSummary,
+  groupByTopic,
+} from "./independence-map.ts";
 
 const problems = [
   { number: 20, title: "Valid Parentheses", topic: "Stack" },
@@ -50,4 +55,13 @@ test("self-reported successes never count towards Proven", () => {
     source: "self-reported",
   }));
   assert.equal(buildMap(problems, own)[0].entries[0].status, "not-yet");
+});
+
+test("choices are grouped in teaching order, with unknown topics last", () => {
+  const choice = (number: number, topic: string) => ({ number, topic });
+  const problems = [choice(9, "New topic"), choice(20, "Stack"), choice(1, "Arrays & Hashing"), choice(155, "Stack")];
+  assert.deepEqual(
+    groupByTopic(problems).map((t) => [t.topic, t.problems.map((p) => p.number)]),
+    [["Arrays & Hashing", [1]], ["Stack", [20, 155]], ["New topic", [9]]],
+  );
 });

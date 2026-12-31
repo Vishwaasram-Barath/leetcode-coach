@@ -217,3 +217,15 @@ A: Dark mode and later changes only need an edit in one file. "Surface" can be w
 
 **Q: Is colour the only way to tell tiles apart?**
 A: No. Each tile has a name for screen readers and on hover, and there is a list by name under the map.
+
+## Help for new users
+
+- `src/components/getting-started.tsx`: three steps on the home page, shown until your first blind redo.
+- `src/app/guide/page.tsx`: the full guide. It works without signing in.
+- `src/components/problem-options.tsx`: the list for choosing a problem, grouped by topic.
+
+**Q: How does the app know you are new?**
+A: It looks at your attempts. No blind redo yet means the steps still show. Nothing extra is saved.
+
+**Q: Why isn't the list grouped by topic on Blind redo?**
+A: The topic hints at the pattern, so that page never loads it.

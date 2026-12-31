@@ -1,3 +1,4 @@
+import { ProblemOptions, type ProblemChoice } from "@/components/problem-options";
 import { buttonStyle, fieldStyle } from "@/components/styles";
 
 // Choose a problem, then go to `action?problem=<number>`. A plain form, so it
@@ -7,7 +8,7 @@ export function ProblemPicker({
   problems,
 }: {
   action: string;
-  problems: { number: number; title: string }[];
+  problems: ProblemChoice[];
 }) {
   if (problems.length === 0) return <p>There are no problems in the database yet.</p>;
   return (
@@ -18,11 +19,7 @@ export function ProblemPicker({
           <option value="" disabled>
             Choose a problem…
           </option>
-          {problems.map((problem) => (
-            <option key={problem.number} value={problem.number}>
-              {problem.number}. {problem.title}
-            </option>
-          ))}
+          <ProblemOptions problems={problems} />
         </select>
       </label>
       <button className={buttonStyle}>Choose</button>

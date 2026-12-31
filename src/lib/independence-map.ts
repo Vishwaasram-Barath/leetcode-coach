@@ -59,27 +59,36 @@ export function groupByProblem(attempts: AttemptSummary[]) {
   return groups;
 }
 
+// Topics in teaching order, each with its own problems.
+export function groupByTopic<P extends { topic: string }>(problems: P[]) {
+  const topics = new Map<string, P[]>();
+  for (const problem of [...problems].sort((a, b) => position(a.topic) - position(b.topic))) {
+    topics.set(problem.topic, [...(topics.get(problem.topic) ?? []), problem]);
+  }
+  return [...topics].map(([topic, problems]) => ({ topic, problems }));
+}
+
 export function buildMap(problems: Problem[], attempts: AttemptSummary[]) {
   const byProblem = groupByProblem(attempts);
-  const topics = new Map<string, MapEntry[]>();
 
-  for (const problem of [...problems].sort((a, b) => position(a.topic) - position(b.topic))) {
+  const toEntry = (problem: Problem): MapEntry => {
     const own = byProblem.get(problem.number) ?? [];
     const redos = own
       .filter((a) => a.is_blind_redo)
       .map((a) => ({ attemptedOn: a.attempted_on, createdAt: a.created_at, solved: a.solved }));
-    const entries = topics.get(problem.topic) ?? [];
-    entries.push({
+    return {
       problem,
       status: getRedoStatus(redos),
       history: getProvenHistory(redos),
       attemptCount: own.length,
       latest: own[0] ?? null,
-    });
-    topics.set(problem.topic, entries);
-  }
+    };
+  };
 
-  return [...topics].map(([topic, entries]) => ({ topic, entries }));
+  return groupByTopic(problems).map(({ topic, problems }) => ({
+    topic,
+    entries: problems.map(toEntry),
+  }));
 }
 
 // "2027-01-05" becomes "5 Jan", with the year added if it isn't this year.

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Log an attempt | LeetCode Coach" };
 
 export default function LogPage({ searchParams }: PageProps<"/log">) {
   return (
-    <PageShell title="Log an attempt">
+    <PageShell title="Log an attempt" intro="Solve it on LeetCode, then say how it went.">
       <LogSection searchParams={searchParams} />
     </PageShell>
   );
@@ -22,7 +22,7 @@ async function LogSection({ searchParams }: Pick<PageProps<"/log">, "searchParam
   if (session.status !== "signed-in") return <NotSignedIn status={session.status} />;
 
   const [problems, patterns, mistakes] = await Promise.all([
-    session.supabase.from("problems").select("number, title").order("number"),
+    session.supabase.from("problems").select("number, title, topic, url").order("number"),
     session.supabase.from("patterns").select("id, name").order("name"),
     loadTags(session.supabase),
   ]);

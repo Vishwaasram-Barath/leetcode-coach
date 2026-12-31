@@ -6,6 +6,9 @@ A web app that answers one question: **can you solve this alone yet?**
 
 ## What it does
 
+The problems are the NeetCode 150, a well-known list of LeetCode problems for coding interviews.
+This project is not connected to NeetCode or LeetCode.
+
 - Sign in with GitHub. Visitors who aren't signed in see made-up sample data.
 - Log an attempt with a timer, or import past attempts from a CSV file.
 - Blind redo: solve a problem again with your old notes and code hidden.

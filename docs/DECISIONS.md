@@ -93,3 +93,9 @@
 - "Try the intended pattern" starts closed on the home page, because a pattern's name is a hint for a blind redo.
 - The app tells Dark Reader to leave it alone, because it has its own dark colours.
 - Colours changed at the owner's request: black, greys and one yellow. Yellow is kept for the next step, main buttons and problems passed alone. Red appears only in error messages.
+
+## Help for new users
+
+- The owner found the app unclear for first-time users, and wanted it plain that the problems are the NeetCode 150.
+- Steps on the page were chosen over a pop-up tour: they can be read at any time and don't block the page.
+- The guide says that the person running the app can see saved attempts.

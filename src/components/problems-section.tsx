@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EvidenceBadge } from "@/components/evidence-badge";
+import { GettingStarted } from "@/components/getting-started";
 import { IndependenceMap } from "@/components/independence-map";
 import { NextStep } from "@/components/next-step";
 import { cardStyle, errorStyle, linkStyle, mutedStyle } from "@/components/styles";
@@ -59,6 +60,7 @@ export async function ProblemsSection() {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-5">
+        <GettingStarted attempts={attempts} />
         <NextStep problems={problems.data} attempts={attempts} />
         <IndependenceMap topics={buildMap(problems.data, attempts)} thisYear={new Date().getFullYear()} />
       </div>
@@ -160,7 +162,7 @@ function SampleProblems() {
   return (
     <section className={cardStyle}>
       <h2 className="text-2xl font-bold">What your map could look like</h2>
-      <p className={`mt-1 ${mutedStyle}`}>Made-up results. Every problem is one tile.</p>
+      <p className={`mt-1 ${mutedStyle}`}>Made-up results for part of the NeetCode 150. Every problem is one tile.</p>
       <div className={`mt-5 ${tileGridStyle}`}>
         {sampleProblems.map((problem) => (
           <Tile key={problem.number} {...problem} />
