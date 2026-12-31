@@ -1,9 +1,7 @@
 import { z } from "zod";
+import { isFutureDate } from "./dates.ts";
 
 // Checks the "log an attempt" form on the server. Every value arrives as text.
-
-const tomorrow = () =>
-  new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 export const attemptFormSchema = z
   .object({
@@ -11,8 +9,7 @@ export const attemptFormSchema = z
     date: z
       .string("Choose a date")
       .pipe(z.iso.date("Choose a date"))
-      // One day of slack, because your calendar can be ahead of the server's.
-      .refine((date) => date <= tomorrow(), "The date can't be in the future"),
+      .refine((date) => !isFutureDate(date), "The date can't be in the future"),
     solved: z.enum(["yes", "no"], "Choose whether you solved it"),
     minutes: z
       .string("Minutes must be a whole number or blank")

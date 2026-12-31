@@ -2,6 +2,9 @@
 
 import Papa from "papaparse";
 import { useState, useTransition, type ChangeEvent } from "react";
+import { useReady } from "@/components/browser-values";
+import { FormMessage } from "@/components/form-message";
+import { isFutureDate } from "@/lib/dates";
 import { helpLevels } from "@/lib/help-level";
 import { importColumns, importSchema, type ImportRow } from "@/lib/import-row";
 import { saveImport, type ImportResult } from "./actions";
@@ -10,6 +13,7 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [isSaving, startSaving] = useTransition();
+  const ready = useReady();
 
   async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -36,6 +40,10 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
       const issue = checked.error.issues[0];
       const row = typeof issue.path[0] === "number" ? `Row ${issue.path[0] + 1}: ` : "";
       setResult({ ok: false, message: row + issue.message });
+      return;
+    }
+    if (checked.data.some((row) => isFutureDate(row.date))) {
+      setResult({ ok: false, message: "A date is in the future." });
       return;
     }
     setRows(parsed.data);
@@ -67,22 +75,13 @@ export function ImportForm({ titles }: { titles: Record<number, string> }) {
         type="file"
         accept=".csv"
         onChange={chooseFile}
-        disabled={isSaving}
+        disabled={isSaving || !ready}
         className="mt-2 block w-full rounded-lg border border-zinc-300 p-3 dark:border-zinc-700"
       />
 
-      {result && (
-        <p
-          role={result.ok ? "status" : "alert"}
-          className={`mt-4 font-medium ${
-            result.ok
-              ? "text-green-700 dark:text-green-400"
-              : "text-red-700 dark:text-red-400"
-          }`}
-        >
-          {result.message}
-        </p>
-      )}
+      <div className="mt-4">
+        <FormMessage result={result} />
+      </div>
 
       {rows.length > 0 && (
         <>

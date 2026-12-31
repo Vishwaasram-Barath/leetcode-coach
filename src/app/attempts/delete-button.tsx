@@ -7,6 +7,7 @@ import { deleteAttempt } from "./actions";
 // Asks first. Nothing is deleted until the second button is pressed.
 export function DeleteButton({ id, label }: { id: number; label: string }) {
   const [asking, setAsking] = useState(false);
+  const [asked, setAsked] = useState(false); // to give focus back after "Keep it"
   const [problem, setProblem] = useState("");
   const [isDeleting, startDeleting] = useTransition();
 
@@ -24,7 +25,16 @@ export function DeleteButton({ id, label }: { id: number; label: string }) {
 
   if (!asking) {
     return (
-      <button type="button" aria-label={label} onClick={() => setAsking(true)} className="cursor-pointer underline">
+      <button
+        type="button"
+        aria-label={label}
+        autoFocus={asked}
+        onClick={() => {
+          setAsking(true);
+          setAsked(true);
+        }}
+        className="cursor-pointer underline"
+      >
         Delete
       </button>
     );

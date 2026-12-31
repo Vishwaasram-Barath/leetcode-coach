@@ -2,13 +2,12 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { AttemptFields, type Pattern } from "@/components/attempt-fields";
-import { useNow, useTimer, useToday } from "@/components/browser-values";
+import { useNow, useReady, useTimer, useToday } from "@/components/browser-values";
+import { FormMessage } from "@/components/form-message";
 import {
   buttonStyle,
-  errorStyle,
   fieldStyle,
   secondaryButtonStyle,
-  successStyle,
 } from "@/components/styles";
 import { elapsedMs, formatTime, toMinutes } from "@/lib/timer";
 import { logAttempt, type SaveResult } from "./actions";
@@ -25,6 +24,7 @@ export function LogForm({
   const { timer, start, stop, reset } = useTimer("log-timer");
   const now = useNow();
   const today = useToday();
+  const ready = useReady();
   const [typedMinutes, setTypedMinutes] = useState<string | null>(null);
   const [typedDate, setTypedDate] = useState<string | null>(null);
   const [result, setResult] = useState<SaveResult | null>(null);
@@ -131,14 +131,12 @@ export function LogForm({
 
       <AttemptFields patterns={patterns} />
 
-      {result && (
-        <p role={result.ok ? "status" : "alert"} className={result.ok ? successStyle : errorStyle}>
-          {result.message}
-        </p>
-      )}
-      <button disabled={isSaving} className={buttonStyle}>
-        {isSaving ? "Saving…" : "Save attempt"}
-      </button>
+      <div>
+        <FormMessage result={result} />
+        <button disabled={isSaving || !ready} className={buttonStyle}>
+          {isSaving ? "Saving…" : "Save attempt"}
+        </button>
+      </div>
     </form>
   );
 }

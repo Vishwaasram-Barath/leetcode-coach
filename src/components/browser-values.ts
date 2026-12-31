@@ -63,3 +63,11 @@ export function useTimer(name: string) {
     reset: () => save(null),
   };
 }
+
+const noChanges = () => () => {};
+
+// False until the page's JavaScript is running. Save buttons wait for this:
+// pressed earlier, the browser would send the form itself and lose the text.
+export function useReady() {
+  return useSyncExternalStore(noChanges, () => true, () => false);
+}

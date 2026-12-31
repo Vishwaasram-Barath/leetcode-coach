@@ -120,3 +120,15 @@ A: `npm ci` installs exactly the versions in `package-lock.json`, so GitHub test
 
 **Q: How can the build pass without your Supabase keys?**
 A: No page contacts Supabase while building. The settings are only read when someone visits.
+
+## Task 9: quality pass
+
+- `src/app/error.tsx`: what you see if a page breaks, with a "Try again" button.
+- `src/components/form-message.tsx`: the success or error line after saving, announced by screen readers.
+- `src/lib/dates.test.ts`: tests the future-date rule.
+
+**Q: Why are Save buttons disabled for a moment when a page loads?**
+A: Until the JavaScript is running, pressing Save would make the browser send the form itself, and what you typed would be lost.
+
+**Q: Why move focus after "Start blind redo"?**
+A: The pressed button disappears. Without moving focus, keyboard users are sent back to the top of the page.

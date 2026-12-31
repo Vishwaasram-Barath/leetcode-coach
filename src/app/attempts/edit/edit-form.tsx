@@ -2,7 +2,9 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { AttemptFields, type AttemptDefaults, type Pattern } from "@/components/attempt-fields";
-import { buttonStyle, errorStyle, fieldStyle, successStyle } from "@/components/styles";
+import { useReady } from "@/components/browser-values";
+import { FormMessage } from "@/components/form-message";
+import { buttonStyle, fieldStyle } from "@/components/styles";
 import { updateAttempt, type ChangeResult } from "../actions";
 
 export function EditForm({
@@ -19,6 +21,7 @@ export function EditForm({
 }) {
   const [result, setResult] = useState<ChangeResult | null>(null);
   const [isSaving, startSaving] = useTransition();
+  const ready = useReady();
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,14 +56,12 @@ export function EditForm({
         />
       </label>
       <AttemptFields patterns={patterns} defaults={attempt} />
-      {result && (
-        <p role={result.ok ? "status" : "alert"} className={result.ok ? successStyle : errorStyle}>
-          {result.message}
-        </p>
-      )}
-      <button disabled={isSaving} className={buttonStyle}>
-        {isSaving ? "Saving…" : "Save changes"}
-      </button>
+      <div>
+        <FormMessage result={result} />
+        <button disabled={isSaving || !ready} className={buttonStyle}>
+          {isSaving ? "Saving…" : "Save changes"}
+        </button>
+      </div>
     </form>
   );
 }

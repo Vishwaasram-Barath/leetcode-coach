@@ -74,7 +74,7 @@ Show the most overdue first. No "chance of solving" percentage.
 Add a GitHub Actions file that runs lint, tests and build on every push.
 **Done when:** the same commands pass locally. It can't be proven on GitHub until the owner pushes, so say that.
 
-### [ ] 9. Quality pass
+### [x] 9. Quality pass
 Review the whole app for bugs, keyboard and screen reader use, empty states, slow connections and error messages. Fix real problems only. Update the README, including the limits of "Proven".
 **Done when:** each problem found is fixed or listed in `docs/DECISIONS.md`.
 

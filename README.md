@@ -2,18 +2,46 @@
 
 A web app that answers one question: **can you solve this alone yet?**
 
-Status: early work in progress. The home page shows made-up sample data.
+Status: early work in progress. It runs on your computer and is not online yet.
+
+## What it does
+
+- Sign in with GitHub. Visitors who aren't signed in see made-up sample data.
+- Log an attempt with a timer, or import past attempts from a CSV file.
+- Blind redo: solve a problem again with your old notes and code hidden.
+- Independence map: each problem is Not yet, One solo pass, or Proven, with its history.
+- Today's plan: one new problem and up to three redos.
+
+## What the labels mean
+
+| Label | Meaning |
+|---|---|
+| Self-reported | You told the app how it went |
+| Tracked | Done as a blind redo in the app |
+| Proven | Two blind redos passed on separate days, with no failure in between |
+
+## Limits of "Proven"
+
+Proven is a record of what you said happened, not an exam result.
+
+- The app can't see LeetCode. You press "LeetCode accepted it" yourself.
+- It can't tell whether you looked something up in another tab, or had seen the answer just before.
+- It hides only its own notes. The "My attempts" page and your own files still show them.
+- Deleting a failed blind redo removes it from the history.
+- The database stops you editing tracked attempts, but someone using their own sign-in token
+  could add a false one to their own account. It can't affect anyone else's.
+- Two days apart is a small gap. Proven does not mean remembered for good.
 
 ## Run it
 
 You need Node.js 22.18 or newer and a free [Supabase](https://supabase.com) project.
 
-1. Run the SQL in `supabase/migrations` in Supabase's SQL Editor.
+1. Run the SQL files in `supabase/migrations` in Supabase's SQL Editor, in number order.
 2. Turn on GitHub sign-in in Supabase, and allow `http://localhost:3000/auth/callback` as a redirect URL.
 3. Copy `.env.example` to `.env.local` and fill in both values.
 4. Run `npm install`, then `npm run dev`, and open http://localhost:3000.
 
-Run the tests with `npm test`.
+Run the tests with `npm test`. They use a throwaway database in memory, never Supabase.
 
 ## Built with
 

@@ -40,3 +40,20 @@
 
 ## Task 8
 - The checks use Node 24. They need no secrets.
+
+## Task 9: problems found and fixed
+- Import only looked at the first 1,000 saved rows when skipping copies. It now loads them all.
+- Import accepted future dates. Now refused, on the page and on the server.
+- Save pressed before the page's JavaScript loaded would lose the form. Buttons now wait.
+- Success messages might not be read out by screen readers. They now use a box that is always present.
+- Keyboard focus was lost after "Start blind redo" and after "Keep it".
+- There was no friendly page for unexpected errors. Added `error.tsx`. It was not triggered in a test.
+- Date and other browser controls were hard to see in dark mode (fixed during task 2).
+
+## Task 9: known, not changed
+- Timers are kept per browser, so two accounts on one browser would share them.
+- Log-form text is lost if you leave the page or refresh before saving. Only the timer is kept.
+- If Supabase can't be reached, pages say you are signed out rather than "can't connect".
+- Import treats a logged attempt with the same problem and date as already saved.
+- Tracked and Proven can be faked by calling Supabase directly (your own records only). Fixing it needs a secret server key.
+- Not tested: a real screen reader, a real phone, and a real slow network.

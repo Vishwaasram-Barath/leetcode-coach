@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useNow, useTimer } from "@/components/browser-values";
+import { FormMessage } from "@/components/form-message";
 import {
   buttonStyle,
-  errorStyle,
   fieldStyle,
   secondaryButtonStyle,
-  successStyle,
 } from "@/components/styles";
 import { elapsedMs, formatTime } from "@/lib/timer";
 import { finishRedo, type RedoResult } from "./actions";
@@ -19,6 +18,8 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
   const [notes, setNotes] = useState("");
   const [result, setResult] = useState<RedoResult | null>(null);
   const [isSaving, startSaving] = useTransition();
+  // Runs once, when the link first appears. React's autoFocus skips links.
+  const focusOnAppear = useCallback((link: HTMLAnchorElement | null) => link?.focus(), []);
 
   function finish(outcome: "accepted" | "needed-help") {
     if (!timer) return;
@@ -45,16 +46,10 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
     });
   }
 
-  const message = result && (
-    <p role={result.ok ? "status" : "alert"} className={result.ok ? successStyle : errorStyle}>
-      {result.message}
-    </p>
-  );
-
   if (!timer) {
     return (
       <div className="space-y-4">
-        {message}
+        <FormMessage result={result} />
         <p>Your old notes, code and pattern stay hidden. The timer starts now and can&apos;t be paused.</p>
         <button
           type="button"
@@ -75,7 +70,8 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
       <p role="timer" className="font-mono text-4xl">
         {formatTime(elapsedMs(timer, now || timer.startedAt))}
       </p>
-      <a href={problem.url} target="_blank" rel="noreferrer" className="inline-block underline">
+      {/* Focus moves here, so keyboard users don't lose their place. */}
+      <a ref={focusOnAppear} href={problem.url} target="_blank" rel="noreferrer" className="inline-block underline">
         Open on LeetCode (new tab)
       </a>
       <label className="block font-medium">
@@ -99,7 +95,7 @@ export function RedoPanel({ problem }: { problem: { number: number; url: string 
           className={fieldStyle}
         />
       </label>
-      {message}
+      <FormMessage result={result} />
       <div className="flex flex-wrap gap-3">
         <button type="button" disabled={isSaving} onClick={() => finish("accepted")} className={buttonStyle}>
           LeetCode accepted it

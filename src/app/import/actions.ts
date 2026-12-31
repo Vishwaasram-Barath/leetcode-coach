@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isFutureDate } from "@/lib/dates";
 import { importSchema, type ImportRow } from "@/lib/import-row";
+import { loadAttempts } from "@/lib/load-attempts";
 import { createSupabaseClient } from "@/lib/supabase/server";
 
 export type ImportResult = { ok: boolean; message: string };
@@ -18,15 +20,16 @@ export async function saveImport(rows: ImportRow[]): Promise<ImportResult> {
   const checked = importSchema.safeParse(rows);
   if (!checked.success) return fail(checked.error.issues[0].message);
 
+  if (checked.data.some((row) => isFutureDate(row.date))) {
+    return fail("A date is in the future. Nothing was saved.");
+  }
+
   const [patterns, problems, existing] = await Promise.all([
     supabase.from("patterns").select("id, name"),
     supabase.from("problems").select("number"),
-    supabase
-      .from("attempts")
-      .select("problem_number, attempted_on")
-      .eq("source", "self-reported"),
+    loadAttempts(supabase),
   ]);
-  if (patterns.error || problems.error || existing.error) {
+  if (patterns.error || problems.error || !existing) {
     return fail("Couldn't reach the database. Nothing was saved.");
   }
 
@@ -34,7 +37,9 @@ export async function saveImport(rows: ImportRow[]): Promise<ImportResult> {
   const knownProblems = new Set(problems.data.map((p) => p.number));
   // Remember what is already saved, so importing twice doesn't add copies.
   const alreadySaved = new Set(
-    existing.data.map((a) => `${a.problem_number} ${a.attempted_on}`),
+    existing
+      .filter((a) => a.source === "self-reported")
+      .map((a) => `${a.problem_number} ${a.attempted_on}`),
   );
 
   const newAttempts = [];
