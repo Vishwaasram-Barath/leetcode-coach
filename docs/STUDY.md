@@ -59,3 +59,19 @@ A: Proven needs two separate days. If the browser sent the date, one sitting cou
 
 **Q: Why hide the topic as well as the notes?**
 A: A topic such as "Stack" gives the method away, and the redo tests whether you can find it.
+
+## Task 4: edit or delete an attempt
+
+- `src/app/attempts/page.tsx`: lists your attempts for one problem.
+- `src/app/attempts/edit/page.tsx` and `edit-form.tsx`: edit a self-reported attempt.
+- `src/app/attempts/actions.ts`: the server actions that update and delete.
+- `src/app/attempts/delete-button.tsx`: asks before deleting.
+- `src/lib/attempt-rules.ts`: the one rule for what can be edited. `attempt-rules.test.ts` tests it.
+- `src/components/problem-picker.tsx`: choose a problem (used here and by blind redo).
+- `supabase/migrations/0004_edit_rules.sql`: makes the database enforce the editing rule too.
+
+**Q: The page hides the Edit link. Is that enough?**
+A: No. Anyone can call a server action directly, so the update itself only matches self-reported rows.
+
+**Q: Why also put the rule in the database?**
+A: The publishable key lets a signed-in user talk to Supabase without going through the app. Only the database can stop that.

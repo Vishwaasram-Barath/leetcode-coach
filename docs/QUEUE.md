@@ -45,7 +45,7 @@ Page `/log`: choose a problem, use a timer or type the minutes, then enter solve
 Start from a problem with old notes, code and pattern hidden. The timer is always on. It ends with either **LeetCode accepted it** or **I needed help**, which counts as not solved.
 **Done when:** it saves as tracked with help level 0, both endings are tested, and two passes on separate days give Proven.
 
-### [ ] 4. Edit or delete an attempt
+### [x] 4. Edit or delete an attempt
 A page listing your attempts for one problem. Self-reported attempts can be edited. Any attempt can be deleted after a confirmation. Blind redo results can't be edited.
 **Done when:** the server enforces these rules, not just the page.
 

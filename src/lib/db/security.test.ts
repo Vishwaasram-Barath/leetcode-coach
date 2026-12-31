@@ -69,3 +69,20 @@ test("a signed-out visitor can't read attempts", async () => {
   const db = await setUp();
   await assert.rejects(queryAs(db, null, allAttempts), /permission denied/);
 });
+
+test("a tracked attempt can't be edited, but can be deleted", async () => {
+  const db = await setUp();
+  await db.query("update attempts set source = 'tracked', is_blind_redo = true, help_level = 0");
+  const changed = await queryAs(db, asha, "update attempts set notes = 'rewritten'");
+  assert.equal(changed.affectedRows, 0);
+  const deleted = await queryAs(db, asha, "delete from attempts");
+  assert.equal(deleted.affectedRows, 1);
+});
+
+test("a self-reported attempt can't be relabelled as tracked", async () => {
+  const db = await setUp();
+  await assert.rejects(
+    queryAs(db, asha, "update attempts set source = 'tracked'"),
+    /row-level security/,
+  );
+});

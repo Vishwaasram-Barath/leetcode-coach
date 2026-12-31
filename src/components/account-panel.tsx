@@ -49,6 +49,9 @@ export async function AccountPanel({
           <Link href="/redo" className="underline">
             Blind redo
           </Link>
+          <Link href="/attempts" className="underline">
+            My attempts
+          </Link>
           <Link href="/import" className="underline">
             Import attempts
           </Link>

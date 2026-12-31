@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
-import { buttonStyle, errorStyle, fieldStyle, mutedStyle } from "@/components/styles";
+import { ProblemPicker } from "@/components/problem-picker";
+import { errorStyle, mutedStyle } from "@/components/styles";
 import { getSignedIn } from "@/lib/supabase/server";
 import { RedoPanel } from "./redo-panel";
 
@@ -31,27 +32,7 @@ async function RedoSection({ searchParams }: Pick<PageProps<"/redo">, "searchPar
   }
 
   const chosen = data.find((p) => String(p.number) === problem);
-  if (!chosen) {
-    if (data.length === 0) return <p>There are no problems in the database yet.</p>;
-    return (
-      <form action="/redo" className="space-y-4">
-        <label className="block font-medium">
-          Problem
-          <select name="problem" required defaultValue="" className={fieldStyle}>
-            <option value="" disabled>
-              Choose a problem…
-            </option>
-            {data.map((p) => (
-              <option key={p.number} value={p.number}>
-                {p.number}. {p.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className={buttonStyle}>Choose</button>
-      </form>
-    );
-  }
+  if (!chosen) return <ProblemPicker action="/redo" problems={data} />;
 
   return (
     <div className="space-y-4">

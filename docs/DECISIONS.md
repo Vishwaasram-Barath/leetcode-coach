@@ -16,3 +16,8 @@
 - The topic is hidden too, because it hints at the pattern.
 - Code and notes are optional on a blind redo.
 - "One solo pass" means the latest blind redo passed but the problem isn't Proven yet.
+
+## Task 4
+- "Self-reported can be edited" means everything tracked is locked, not only blind redos.
+- Added `0004_edit_rules.sql` so the database enforces this as well. It is numbered 0004 because the queue reserves 0003 for the problem list.
+- Deleting a failed blind redo can bring Proven back. That follows "any attempt can be deleted"; it only affects your own record.
