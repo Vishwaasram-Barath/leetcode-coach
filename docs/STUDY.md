@@ -87,3 +87,14 @@ A: It is worked out from blind redos each time. A saved copy could disagree with
 
 **Q: Why load attempts in pages?**
 A: Supabase returns at most 1,000 rows per request. Without paging, older attempts would be silently missing.
+
+## Task 6: the NeetCode 150
+
+- `supabase/migrations/0003_neetcode_150.sql`: adds the 131 problems that `0002` didn't have.
+- `src/lib/db/problems.test.ts`: checks there are exactly 150, with no repeated links and no missing patterns.
+
+**Q: Why a new migration instead of editing `0002`?**
+A: `0002` has already run on the real database. Editing it would not run it again, so the files and the database would disagree.
+
+**Q: What happens if a pattern name is misspelt?**
+A: The lookup returns nothing, the column refuses an empty value, and the whole insert fails. No half-filled list.

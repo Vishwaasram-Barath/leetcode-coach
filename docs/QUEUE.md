@@ -53,7 +53,7 @@ A page listing your attempts for one problem. Self-reported attempts can be edit
 Replace the sample problems for signed-in users. Group problems by topic and show each as Not yet, One solo pass, or Proven. Each problem shows its Proven history, for example "Proven 5 Jan, lost 20 Jan". Signed-out visitors still see the made-up sample.
 **Done when:** a problem that was Proven and then lost shows both dates.
 
-### [ ] 6. Rest of the NeetCode 150
+### [x] 6. Rest of the NeetCode 150
 Write `0003_neetcode_150.sql` with the problems not already in `0002`. Titles, numbers, difficulty, topic, link and expected pattern only. Check the list against a public source, not memory.
 **Done when:** the database tests show exactly 150 problems, with no duplicate links and no missing patterns.
 

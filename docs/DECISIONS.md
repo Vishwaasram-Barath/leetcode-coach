@@ -26,3 +26,8 @@
 - A badge shows where each result came from: Proven, or else the latest attempt's source.
 - A topic opens by itself once it has an attempt. The others stay closed, so 150 problems stay readable.
 - History dates show the year only when it isn't the current one.
+
+## Task 6
+- Source of the list: `.problemSiteData.json` in the public repository github.com/neetcode-gh/leetcode. It gave 150 entries.
+- Titles are copied from that source, which drops some punctuation (for example "N Queens").
+- The source has no expected pattern, so those were chosen by hand. Check any that look wrong.
