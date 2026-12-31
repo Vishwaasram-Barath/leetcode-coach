@@ -21,3 +21,8 @@
 - "Self-reported can be edited" means everything tracked is locked, not only blind redos.
 - Added `0004_edit_rules.sql` so the database enforces this as well. It is numbered 0004 because the queue reserves 0003 for the problem list.
 - Deleting a failed blind redo can bring Proven back. That follows "any attempt can be deleted"; it only affects your own record.
+
+## Task 5
+- A badge shows where each result came from: Proven, or else the latest attempt's source.
+- A topic opens by itself once it has an attempt. The others stay closed, so 150 problems stay readable.
+- History dates show the year only when it isn't the current one.

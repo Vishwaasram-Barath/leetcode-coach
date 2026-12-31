@@ -49,7 +49,7 @@ Start from a problem with old notes, code and pattern hidden. The timer is alway
 A page listing your attempts for one problem. Self-reported attempts can be edited. Any attempt can be deleted after a confirmation. Blind redo results can't be edited.
 **Done when:** the server enforces these rules, not just the page.
 
-### [ ] 5. Independence map
+### [x] 5. Independence map
 Replace the sample problems for signed-in users. Group problems by topic and show each as Not yet, One solo pass, or Proven. Each problem shows its Proven history, for example "Proven 5 Jan, lost 20 Jan". Signed-out visitors still see the made-up sample.
 **Done when:** a problem that was Proven and then lost shows both dates.
 

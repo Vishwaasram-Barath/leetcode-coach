@@ -75,3 +75,15 @@ A: No. Anyone can call a server action directly, so the update itself only match
 
 **Q: Why also put the rule in the database?**
 A: The publishable key lets a signed-in user talk to Supabase without going through the app. Only the database can stop that.
+
+## Task 5: independence map
+
+- `src/components/problems-section.tsx`: on the home page, shows your map when signed in and the made-up sample when signed out.
+- `src/lib/independence-map.ts`: groups problems by topic and works out each status and history. `independence-map.test.ts` tests it.
+- `src/lib/load-attempts.ts`: loads all your attempts, 1,000 at a time.
+
+**Q: Why is "Proven" not a column in the database?**
+A: It is worked out from blind redos each time. A saved copy could disagree with the attempts, for example after one is deleted.
+
+**Q: Why load attempts in pages?**
+A: Supabase returns at most 1,000 rows per request. Without paging, older attempts would be silently missing.

@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { AccountPanel } from "@/components/account-panel";
-import { EvidenceBadge } from "@/components/evidence-badge";
+import { ProblemsSection } from "@/components/problems-section";
 import { evidenceInfo, type Evidence } from "@/lib/evidence";
-import { sampleProblems } from "@/lib/sample-problems";
 
 const evidenceLevels: Evidence[] = ["self-reported", "tracked", "proven"];
 
@@ -21,23 +20,9 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">Sample problems</h2>
-        <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-          Made-up results, just to show the idea.
-        </p>
-        <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
-          {sampleProblems.map((problem) => (
-            <li
-              key={problem.number}
-              className="flex items-center justify-between gap-4 py-4"
-            >
-              <span>
-                {problem.number}. {problem.title}
-              </span>
-              <EvidenceBadge evidence={problem.evidence} />
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<p role="status">Loading problems…</p>}>
+          <ProblemsSection />
+        </Suspense>
       </section>
 
       <section className="mt-10">
