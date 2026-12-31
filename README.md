@@ -2,7 +2,7 @@
 
 A web app that answers one question: **can you solve this alone yet?**
 
-Status: early work in progress. It runs on your computer and is not online yet.
+**Live site:** https://leetcode-coach-seven.vercel.app
 
 ## What it does
 
@@ -49,4 +49,4 @@ Run the tests with `npm test`. They use a throwaway database in memory, never Su
 
 ## Built with
 
-Next.js, TypeScript, Tailwind CSS and Supabase.
+Next.js, TypeScript, Tailwind CSS and Supabase. Hosted on Vercel.
