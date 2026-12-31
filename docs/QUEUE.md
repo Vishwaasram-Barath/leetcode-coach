@@ -33,7 +33,7 @@ If a task fails after three real attempts, mark it `[!]`, undo its unfinished ch
 Start a local git repo and commit what exists now.
 **Done when:** `git ls-files` shows no `.env.local` and no `.csv`, and `git status` is clean.
 
-### [ ] 1. Reusable database tests
+### [x] 1. Reusable database tests
 Bring the stand-in database checks into the project, using PGlite as a development-only package.
 **Done when:** `npm test` runs every migration in order, and proves that one user can't read, change or delete another user's attempts.
 
